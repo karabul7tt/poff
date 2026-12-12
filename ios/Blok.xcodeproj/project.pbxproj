@@ -1,0 +1,333 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* BlokApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* BlokApp.swift */; };
+		A10000020000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* ContentView.swift */; };
+		A10000030000000000000001 /* BlokModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* BlokModels.swift */; };
+		A10000040000000000000001 /* BlokCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* BlokCrypto.swift */; };
+		A10000050000000000000001 /* NFCManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* NFCManager.swift */; };
+		A10000060000000000000001 /* ScreenTimeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* ScreenTimeManager.swift */; };
+		A10000070000000000000001 /* BlokStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* BlokStore.swift */; };
+		A10000080000000000000001 /* BlokHardwareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* BlokHardwareView.swift */; };
+		A10000090000000000000001 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* HomeView.swift */; };
+		A10000100000000000000001 /* ModesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* ModesView.swift */; };
+		A10000110000000000000001 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* StatsView.swift */; };
+		A10000120000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* SettingsView.swift */; };
+		A10000130000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* Blok.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Blok.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000010000000000000001 /* BlokApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlokApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* BlokModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlokModels.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* BlokCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlokCrypto.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* NFCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCManager.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* ScreenTimeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeManager.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* BlokStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlokStore.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* BlokHardwareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlokHardwareView.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* ModesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModesView.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		B10000120000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10000130000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000140000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000150000000000000001 /* Blok.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Blok.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				D10000010000000000000001 /* Blok */,
+				D10000020000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D10000010000000000000001 /* Blok */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* BlokApp.swift */,
+				B10000020000000000000001 /* ContentView.swift */,
+				D10000030000000000000001 /* Models */,
+				D10000040000000000000001 /* Services */,
+				D10000050000000000000001 /* Store */,
+				D10000060000000000000001 /* Views */,
+				B10000130000000000000001 /* Assets.xcassets */,
+				B10000140000000000000001 /* Info.plist */,
+				B10000150000000000000001 /* Blok.entitlements */,
+			);
+			path = Blok;
+			sourceTree = "<group>";
+		};
+		D10000020000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000001 /* Blok.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D10000030000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000030000000000000001 /* BlokModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		D10000040000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000001 /* BlokCrypto.swift */,
+				B10000050000000000000001 /* NFCManager.swift */,
+				B10000060000000000000001 /* ScreenTimeManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		D10000050000000000000001 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				B10000070000000000000001 /* BlokStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		D10000060000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D10000070000000000000001 /* Components */,
+				B10000090000000000000001 /* HomeView.swift */,
+				B10000100000000000000001 /* ModesView.swift */,
+				B10000110000000000000001 /* StatsView.swift */,
+				B10000120000000000000001 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D10000070000000000000001 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				B10000080000000000000001 /* BlokHardwareView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E10000010000000000000001 /* Blok */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10000020000000000000001 /* Build configuration list for PBXNativeTarget "Blok" */;
+			buildPhases = (
+				C10000020000000000000001 /* Sources */,
+				C10000010000000000000001 /* Frameworks */,
+				C10000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Blok;
+			productName = Blok;
+			productReference = B10000000000000000000001 /* Blok.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = F10000010000000000000001 /* Build configuration list for PBXProject "Blok" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = tr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				tr,
+				en,
+				Base,
+			);
+			mainGroup = D10000000000000000000001;
+			productRefGroup = D10000020000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E10000010000000000000001 /* Blok */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C10000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000130000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C10000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* BlokApp.swift in Sources */,
+				A10000020000000000000001 /* ContentView.swift in Sources */,
+				A10000030000000000000001 /* BlokModels.swift in Sources */,
+				A10000040000000000000001 /* BlokCrypto.swift in Sources */,
+				A10000050000000000000001 /* NFCManager.swift in Sources */,
+				A10000060000000000000001 /* ScreenTimeManager.swift in Sources */,
+				A10000070000000000000001 /* BlokStore.swift in Sources */,
+				A10000080000000000000001 /* BlokHardwareView.swift in Sources */,
+				A10000090000000000000001 /* HomeView.swift in Sources */,
+				A10000100000000000000001 /* ModesView.swift in Sources */,
+				A10000110000000000000001 /* StatsView.swift in Sources */,
+				A10000120000000000000001 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F20000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Blok/Blok.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Blok/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blokapp.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F20000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Blok/Blok.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Blok/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blokapp.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F10000010000000000000001 /* Build configuration list for PBXProject "Blok" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F20000010000000000000001 /* Debug */,
+				F20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F10000020000000000000001 /* Build configuration list for PBXNativeTarget "Blok" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F20000030000000000000001 /* Debug */,
+				F20000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E10000000000000000000001 /* Project object */;
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://poff.com.tr/sitemap.xml
