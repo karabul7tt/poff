@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E10000010000000000000001"
-               BuildableName = "Blok.app"
-               BlueprintName = "Blok"
-               ReferencedContainer = "container:Blok.xcodeproj">
+               BuildableName = "poff.app"
+               BlueprintName = "poff"
+               ReferencedContainer = "container:poff.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -37,9 +37,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E10000010000000000000001"
-            BuildableName = "Blok.app"
-            BlueprintName = "Blok"
-            ReferencedContainer = "container:Blok.xcodeproj">
+            BuildableName = "poff.app"
+            BlueprintName = "poff"
+            ReferencedContainer = "container:poff.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

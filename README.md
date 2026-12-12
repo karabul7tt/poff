@@ -1,51 +1,32 @@
-# Blok — Minimal NFC Fiziksel Odak Bloğu (Donanım + iOS)
+# poff — Dokun. Zamanını Geri Al.
 
-Telefonu fiziksel bir kare bloğa dokundurunca seçtiğin dikkat dağıtıcı uygulamaları (Instagram, TikTok, X, YouTube vb.) sistem düzeyinde kilitleyen, tekrar dokundurmadan kilidi açtırmayan minimal odak sistemi.
+Fiziksel NFC odak bloğu (**50 × 50 × 15 mm**, ~90g), native **iOS (`poff.xcodeproj`)** uygulaması, **`poff.com.tr`** web sitesi ve Instagram lansman kiti.
 
-## Proje Yapısı
+## Klasör Yapısı
 
 ```
-blok/
-├── hardware/
-│   ├── blok-body.stl            # Ana gövde (50 × 50 × 15 mm, üstü tam düz, desteksiz baskı)
-│   ├── blok-backplate.stl       # Arka kapak (44.5 × 44.5 × 1.6 mm, 0.25 mm tolerans)
-│   ├── blok-preview.png         # 6 renk (Beyaz/Siyah/Kırmızı/Pembe/Yeşil/Lacivert) & kesit önizlemesi
-│   ├── generate_blok_stl.py     # Parametrik 3D model üretim scripti
-│   └── URETIM_REHBERI.md        # BOM (Anti-Metal NTAG215, 38x38 çelik ağırlık, N52 mıknatıs, silikon ped)
+poff/
+├── ios/
+│   ├── poff.xcodeproj           # Xcode'da açıp hemen çalıştırılabilir iOS uygulaması (tr.com.poff.app)
+│   └── poff/                    # SwiftUI ekranlar, FamilyControls/ScreenTime kilidi, CoreNFC + Üretici Modu
 ├── web/
-│   ├── index.html               # 6 renkli etkileşimli ön sipariş & talep testi web sitesi (499 / 899 TL)
+│   ├── index.html               # poff.com.tr canlı web sitesi (Vercel otomatik deploy)
 │   ├── styles.css
-│   └── app.js                   # Tek satırdan marka adı (BRAND_NAME) + Formspree entegrasyonu
-└── ios/
-    ├── Blok.xcodeproj           # Xcode'da açıp hemen çalıştırılabilir iOS projesi
-    └── Blok/
-        ├── BlokApp.swift
-        ├── ContentView.swift
-        ├── Models/BlokModels.swift
-        ├── Services/
-        │   ├── BlokCrypto.swift         # HMAC-SHA256 NFC imza doğrulama
-        │   ├── NFCManager.swift         # CoreNFC okuma + Üretici Modu çip kodlama
-        │   └── ScreenTimeManager.swift  # Apple FamilyControls + ManagedSettings kilit motoru
-        ├── Store/BlokStore.swift
-        └── Views/
-            ├── Components/BlokHardwareView.swift
-            ├── HomeView.swift
-            ├── ModesView.swift
-            ├── StatsView.swift
-            └── SettingsView.swift
+│   ├── app.js
+│   └── assets/                  # Ürün fotoğrafları, favicon, logolar
+├── hardware/
+│   ├── poff-body.stl            # 50 × 50 × 15 mm ana gövde (ön yüz oyma poff + 4 köşe kanalı)
+│   ├── poff-backplate.stl       # 44.5 × 44.5 × 1.6 mm arka kapak (arka yüz oyma poff)
+│   ├── generate_poff_stl.py     # Parametrik 3D STL üretim scripti
+│   └── URETIM_REHBERI.md        # Malzeme listesi, baskı ayarları ve montaj
+└── instagram/
+    ├── pp-*.png                 # 1080×1080 profil fotoğrafları
+    ├── post-01..04.jpg          # 1080×1350 4:5 gönderiler
+    ├── story-01-lansman.jpg     # 1080×1920 lansman story
+    └── INSTA_KURULUM.md         # Bio ve gönderi metinleri
 ```
 
-## Hızlı Başlangıç
-
-### 1. 3D Baskı & Donanım
-1. `hardware/blok-body.stl` ve `hardware/blok-backplate.stl` dosyalarını 3D baskı atölyesine (SLA mat reçine veya mat PLA) gönder.
-2. **Ø25 mm Anti-Metal NTAG215** NFC etiketi + **4× Ø8×3 mm N52 neodyum mıknatıs** temin et.
-3. Detaylar için `hardware/URETIM_REHBERI.md` dosyasına bak.
-
-### 2. iOS Uygulamasını Xcode'da Çalıştırma
-1. `ios/Blok.xcodeproj` dosyasını Xcode'da aç.
-2. **Simülatörde hemen test:** Hedef olarak herhangi bir iPhone Simülatör seçip **Run (`⌘R`)** tuşuna bas. Simülatörde bloğa veya butona dokunarak kilitleme/açma, modlar, renk değiştirme ve 3 saniyelik acil kilit açma akışlarını test edebilirsin.
-3. **Fiziksel iPhone'da NFC + Gerçek Uygulama Kilidi:**
-   * Xcode → `Blok` target → **Signing & Capabilities** sekmesinden kendi **Apple Developer Team** hesabını seç ve Bundle Identifier'ı kendine göre güncelle (ör. `com.seninadin.blok`).
-   * Apple Developer Portal üzerinden `Family Controls (Distribution)` / individual izin başvurusunu yap.
-   * Uygulama içinden **Cihaz → NFC Çip Kodlayıcı (Üretici Modu)** ekranıyla boş NTAG215 çiplerini doğrudan kendi iPhone'unla imzalayıp kodlayabilirsin.
+## Xcode'da Çalıştırma
+1. `ios/poff.xcodeproj` dosyasını Xcode'da aç.
+2. Simülatörde hemen test etmek için herhangi bir iPhone seçip **Run (`⌘R`)** tuşuna bas.
+3. Gerçek iPhone'da NFC + Ekran Süresi testi için **Signing & Capabilities** bölümünden kendi Apple Developer hesabını seç.

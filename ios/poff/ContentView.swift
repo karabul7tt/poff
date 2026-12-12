@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject private var store: BlokStore
+    @EnvironmentObject private var store: PoffStore
+    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -26,21 +27,28 @@ struct ContentView: View {
                         Label("Cihaz", systemImage: "wave.3.right")
                     }
             }
-            .tint(.white)
+            .tint(brandBlue)
 
             if let toast = store.toastMessage {
                 Text(toast)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Color.white, in: Capsule())
-                    .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+                    .background(Color.black.opacity(0.88), in: Capsule())
+                    .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
                     .padding(.top, 12)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: store.toastMessage)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(store.theme.colorScheme)
+        .fullScreenCover(isPresented: Binding(
+            get: { !store.hasCompletedOnboarding },
+            set: { if !$0 { store.completeOnboarding() } }
+        )) {
+            OnboardingView()
+                .preferredColorScheme(store.theme.colorScheme)
+        }
     }
 }

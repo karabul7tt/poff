@@ -1,7 +1,7 @@
 .DS_Store
 __pycache__/
 *.pyc
-ios/Blok.xcodeproj/xcuserdata/
-ios/Blok.xcodeproj/project.xcworkspace/xcuserdata/
+ios/poff.xcodeproj/xcuserdata/
+ios/poff.xcodeproj/project.xcworkspace/xcuserdata/
 DerivedData/
 .vercel/

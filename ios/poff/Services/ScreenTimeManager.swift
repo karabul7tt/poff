@@ -6,9 +6,9 @@ import FamilyControls
 import ManagedSettings
 #endif
 
-/// Apple Screen Time API (FamilyControls + ManagedSettings) yöneticisi.
-/// Fiziksel iPhone'da uygulamaları sistem seviyesinde kilitler ve kilitliyken
-/// Blok uygulamasının silinmesini engeller.
+/// Apple Ekran Süresi API (FamilyControls + ManagedSettings) motoru.
+/// Fiziksel iPhone'da uygulamaları sistem düzeyinde kilitler ve kilitliyken
+/// poff uygulamasının silinmesini engeller.
 final class ScreenTimeManager: ObservableObject {
     enum AuthorizationState: String {
         case notDetermined
@@ -20,8 +20,8 @@ final class ScreenTimeManager: ObservableObject {
             switch self {
             case .notDetermined: return "İzin Bekleniyor"
             case .approved:      return "Aktif"
-            case .denied:        return "İzin Reddedildi"
-            case .simulated:     return "Simülatör Modu"
+            case .denied:        return "Reddedildi"
+            case .simulated:     return "Simülatör"
             }
         }
     }
@@ -34,7 +34,7 @@ final class ScreenTimeManager: ObservableObject {
     @Published var selectionsByMode: [UUID: FamilyActivitySelection] = [:]
     #endif
 
-    private let selectionsStorageKey = "blok.screenTime.selections.v1"
+    private let selectionsStorageKey = "poff.screenTime.selections.v1"
 
     init() {
         refreshAuthorizationStatus()
@@ -46,14 +46,10 @@ final class ScreenTimeManager: ObservableObject {
         authorizationState = .simulated
         #elseif canImport(FamilyControls)
         switch AuthorizationCenter.shared.authorizationStatus {
-        case .approved:
-            authorizationState = .approved
-        case .denied:
-            authorizationState = .denied
-        case .notDetermined:
-            authorizationState = .notDetermined
-        @unknown default:
-            authorizationState = .notDetermined
+        case .approved:      authorizationState = .approved
+        case .denied:        authorizationState = .denied
+        case .notDetermined: authorizationState = .notDetermined
+        @unknown default:    authorizationState = .notDetermined
         }
         #else
         authorizationState = .simulated
@@ -99,7 +95,6 @@ final class ScreenTimeManager: ObservableObject {
     }
     #endif
 
-    /// Seçili modun uygulamalarını sistem düzeyinde kilitler.
     func applyShield(for modeID: UUID) {
         #if !targetEnvironment(simulator) && canImport(FamilyControls) && canImport(ManagedSettings)
         let sel = selection(for: modeID)
@@ -108,12 +103,10 @@ final class ScreenTimeManager: ObservableObject {
             ? nil
             : ShieldSettings.ActivityCategoryPolicy.specific(sel.categoryTokens)
         managedStore.shield.webDomains = sel.webDomainTokens.isEmpty ? nil : sel.webDomainTokens
-        // Kilit aktifken uygulamayı silerek kaçmayı engelle
         managedStore.application.denyAppRemoval = true
         #endif
     }
 
-    /// Tüm uygulama kilitlerini kaldırır.
     func clearShield() {
         #if !targetEnvironment(simulator) && canImport(FamilyControls) && canImport(ManagedSettings)
         managedStore.shield.applications = nil
@@ -122,8 +115,6 @@ final class ScreenTimeManager: ObservableObject {
         managedStore.application.denyAppRemoval = false
         #endif
     }
-
-    // MARK: - Persistence
 
     private func persistSelections() {
         #if canImport(FamilyControls) && canImport(ManagedSettings)

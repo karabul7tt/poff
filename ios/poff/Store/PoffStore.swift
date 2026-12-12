@@ -2,34 +2,36 @@ import Foundation
 import Combine
 import UIKit
 
-final class BlokStore: ObservableObject {
-    // MARK: - Core State
+final class PoffStore: ObservableObject {
     @Published var isLocked: Bool = false
     @Published var activeSessionStart: Date?
     @Published var selectedModeID: UUID
     @Published var modes: [FocusMode]
     @Published var sessions: [FocusSession]
-    @Published var pairedBlok: PairedBlok?
-    @Published var selectedColorway: BlokColorway
+    @Published var pairedPoff: PairedPoff?
+    @Published var selectedColorway: PoffColorway
+    @Published var theme: PoffTheme
     @Published var emergencyUnlocksRemaining: Int
+    @Published var hasCompletedOnboarding: Bool
     @Published var toastMessage: String?
 
-    // Services
     let nfcManager = NFCManager()
     let screenTimeManager = ScreenTimeManager()
 
     private var cancellables = Set<AnyCancellable>()
-
     private let defaults = UserDefaults.standard
+
     private enum Keys {
-        static let isLocked = "blok.isLocked"
-        static let activeSessionStart = "blok.activeSessionStart"
-        static let selectedModeID = "blok.selectedModeID"
-        static let modes = "blok.modes"
-        static let sessions = "blok.sessions"
-        static let pairedBlok = "blok.pairedBlok"
-        static let colorway = "blok.colorway"
-        static let emergencyUnlocks = "blok.emergencyUnlocks"
+        static let isLocked = "poff.isLocked"
+        static let activeSessionStart = "poff.activeSessionStart"
+        static let selectedModeID = "poff.selectedModeID"
+        static let modes = "poff.modes"
+        static let sessions = "poff.sessions"
+        static let pairedPoff = "poff.pairedPoff"
+        static let colorway = "poff.colorway"
+        static let theme = "poff.theme"
+        static let emergencyUnlocks = "poff.emergencyUnlocks"
+        static let onboarding = "poff.hasCompletedOnboarding"
     }
 
     init() {
@@ -48,13 +50,21 @@ final class BlokStore: ObservableObject {
         self.isLocked = defaults.bool(forKey: Keys.isLocked)
         self.activeSessionStart = defaults.object(forKey: Keys.activeSessionStart) as? Date
         self.sessions = Self.decode([FocusSession].self, forKey: Keys.sessions) ?? Self.sampleHistory()
-        self.pairedBlok = Self.decode(PairedBlok.self, forKey: Keys.pairedBlok)
+        self.pairedPoff = Self.decode(PairedPoff.self, forKey: Keys.pairedPoff)
+        self.hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
 
         if let rawColor = defaults.string(forKey: Keys.colorway),
-           let color = BlokColorway(rawValue: rawColor) {
+           let color = PoffColorway(rawValue: rawColor) {
             self.selectedColorway = color
         } else {
             self.selectedColorway = .black
+        }
+
+        if let rawTheme = defaults.string(forKey: Keys.theme),
+           let savedTheme = PoffTheme(rawValue: rawTheme) {
+            self.theme = savedTheme
+        } else {
+            self.theme = .dark
         }
 
         if defaults.object(forKey: Keys.emergencyUnlocks) != nil {
@@ -73,8 +83,6 @@ final class BlokStore: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }
-
-    // MARK: - Computed Properties
 
     var activeMode: FocusMode {
         modes.first(where: { $0.id == selectedModeID }) ?? modes[0]
@@ -138,23 +146,31 @@ final class BlokStore: ObservableObject {
 
     // MARK: - Actions
 
+    func completeOnboarding() {
+        hasCompletedOnboarding = true
+        persist()
+    }
+
+    func setTheme(_ newTheme: PoffTheme) {
+        theme = newTheme
+        persist()
+    }
+
     func triggerNFCToggle() {
         let prompt = isLocked
-            ? "Kilidi açmak için iPhone'unu Blok'a dokundur"
-            : "\(activeMode.name) için iPhone'unu Blok'a dokundur"
+            ? "Kilidi açmak için iPhone'unu poff'a dokundur"
+            : "\(activeMode.name) için iPhone'unu poff'a dokundur"
 
         nfcManager.startReadScan(alertMessage: prompt) { [weak self] payload in
-            guard let self else { return }
-            self.handleVerifiedNFCTap(payload)
+            self?.handleVerifiedNFCTap(payload)
         }
     }
 
-    func handleVerifiedNFCTap(_ payload: BlokCrypto.ParsedPayload) {
-        // İlk dokunuşta otomatik eşleştir
-        if pairedBlok == nil {
-            pairBlok(serialNumber: payload.serialNumber)
-        } else if let paired = pairedBlok, paired.serialNumber != payload.serialNumber {
-            showToast("Bu cihaz eşleşmiş Blok'un (\(paired.serialNumber)) değil.")
+    func handleVerifiedNFCTap(_ payload: PoffCrypto.ParsedPayload) {
+        if pairedPoff == nil {
+            pairPoff(serialNumber: payload.serialNumber)
+        } else if let paired = pairedPoff, paired.serialNumber != payload.serialNumber {
+            showToast("Bu cihaz eşleşmiş poff'un (\(paired.serialNumber)) değil.")
             triggerHaptic(.error)
             return
         }
@@ -181,14 +197,14 @@ final class BlokStore: ObservableObject {
         activeSessionStart = Date()
         persist()
         triggerHaptic(.success)
-        showToast("\(activeMode.name) aktif — uygulamalar kilitlendi")
+        showToast("poff aktif — \(activeMode.name)")
     }
 
     func unlock(via method: UnlockMethod) {
         guard isLocked else { return }
         if method == .emergency {
             guard emergencyUnlocksRemaining > 0 else {
-                showToast("Acil kilit açma hakkın kalmadı. Fiziksel Blok'una dokundur.")
+                showToast("Acil kilit açma hakkın kalmadı. Fiziksel poff'una dokundur.")
                 triggerHaptic(.error)
                 return
             }
@@ -215,35 +231,35 @@ final class BlokStore: ObservableObject {
         activeSessionStart = nil
         persist()
         triggerHaptic(.success)
-        showToast(method == .emergency ? "Acil kilit açıldı" : "Kilit açıldı — hoş geldin")
+        showToast(method == .emergency ? "Acil kilit açıldı" : "Kilit açıldı")
     }
 
-    func pairBlok(serialNumber: String, nickname: String = "Masamdaki Blok") {
-        let normalized = BlokCrypto.normalizeSerial(serialNumber)
-        pairedBlok = PairedBlok(
+    func pairPoff(serialNumber: String, nickname: String = "poff Cihazım") {
+        let normalized = PoffCrypto.normalizeSerial(serialNumber)
+        pairedPoff = PairedPoff(
             serialNumber: normalized,
             nickname: nickname,
             colorway: selectedColorway,
             pairedAt: Date()
         )
         persist()
-        showToast("Blok (\(normalized)) eşleştirildi")
+        showToast("poff (\(normalized)) eşleştirildi")
     }
 
-    func unpairBlok() {
+    func unpairPoff() {
         guard !isLocked else {
             showToast("Kilit aktifken eşleştirme kaldırılamaz.")
             return
         }
-        pairedBlok = nil
+        pairedPoff = nil
         persist()
     }
 
-    func selectColorway(_ colorway: BlokColorway) {
+    func selectColorway(_ colorway: PoffColorway) {
         selectedColorway = colorway
-        if var paired = pairedBlok {
+        if var paired = pairedPoff {
             paired.colorway = colorway
-            pairedBlok = paired
+            pairedPoff = paired
         }
         persist()
     }
@@ -260,19 +276,24 @@ final class BlokStore: ObservableObject {
     func addMode(name: String, symbolName: String, description: String, previewApps: [String]) {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { return }
-        let newMode = FocusMode(
+        modes.append(FocusMode(
             name: cleanName,
             symbolName: symbolName,
             description: description.isEmpty ? "Özel odak modu" : description,
             previewAppNames: previewApps
-        )
-        modes.append(newMode)
+        ))
         persist()
     }
 
     func updatePreviewApps(for modeID: UUID, apps: [String]) {
         guard let idx = modes.firstIndex(where: { $0.id == modeID }) else { return }
         modes[idx].previewAppNames = apps
+        persist()
+    }
+
+    func updateSchedule(for modeID: UUID, schedule: FocusSchedule) {
+        guard let idx = modes.firstIndex(where: { $0.id == modeID }) else { return }
+        modes[idx].schedule = schedule
         persist()
     }
 
@@ -288,7 +309,7 @@ final class BlokStore: ObservableObject {
     func showToast(_ message: String) {
         toastMessage = message
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(2.8))
             if self.toastMessage == message {
                 self.toastMessage = nil
             }
@@ -300,20 +321,20 @@ final class BlokStore: ObservableObject {
         gen.notificationOccurred(type)
     }
 
-    // MARK: - Persistence
-
     private func persist() {
         defaults.set(isLocked, forKey: Keys.isLocked)
         defaults.set(activeSessionStart, forKey: Keys.activeSessionStart)
         defaults.set(selectedModeID.uuidString, forKey: Keys.selectedModeID)
         defaults.set(selectedColorway.rawValue, forKey: Keys.colorway)
+        defaults.set(theme.rawValue, forKey: Keys.theme)
         defaults.set(emergencyUnlocksRemaining, forKey: Keys.emergencyUnlocks)
+        defaults.set(hasCompletedOnboarding, forKey: Keys.onboarding)
         Self.encode(modes, forKey: Keys.modes)
         Self.encode(sessions, forKey: Keys.sessions)
-        if let pairedBlok {
-            Self.encode(pairedBlok, forKey: Keys.pairedBlok)
+        if let pairedPoff {
+            Self.encode(pairedPoff, forKey: Keys.pairedPoff)
         } else {
-            defaults.removeObject(forKey: Keys.pairedBlok)
+            defaults.removeObject(forKey: Keys.pairedPoff)
         }
     }
 
@@ -328,7 +349,6 @@ final class BlokStore: ObservableObject {
         return try? JSONDecoder().decode(type, from: data)
     }
 
-    /// İlk açılışta istatistik ekranının boş görünmemesi için örnek geçmiş
     private static func sampleHistory() -> [FocusSession] {
         let now = Date()
         let cal = Calendar.current
@@ -338,11 +358,11 @@ final class BlokStore: ObservableObject {
             return FocusSession(id: UUID(), modeName: mode, startedAt: start, endedAt: end, unlockedVia: .nfc)
         }
         return [
-            make(daysAgo: 0, durationMin: 95, mode: "Derin Çalışma"),
-            make(daysAgo: 1, durationMin: 140, mode: "Derin Çalışma"),
+            make(daysAgo: 0, durationMin: 95, mode: "Ders & Çalışma"),
+            make(daysAgo: 1, durationMin: 140, mode: "Ders & Çalışma"),
             make(daysAgo: 1, durationMin: 420, mode: "Uyku Modu"),
             make(daysAgo: 2, durationMin: 110, mode: "Sosyal Detoks"),
-            make(daysAgo: 3, durationMin: 185, mode: "Derin Çalışma")
+            make(daysAgo: 3, durationMin: 185, mode: "Ders & Çalışma")
         ]
     }
 }

@@ -1,8 +1,8 @@
 import SwiftUI
 
 @main
-struct BlokApp: App {
-    @StateObject private var store = BlokStore()
+struct poffApp: App {
+    @StateObject private var store = PoffStore()
 
     var body: some Scene {
         WindowGroup {

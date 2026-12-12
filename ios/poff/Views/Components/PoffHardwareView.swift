@@ -1,8 +1,36 @@
 import SwiftUI
 
+/// Keskin p⏻ff marka logosu (mavi güç çizgili).
+struct PoffWordmarkView: View {
+    var fontSize: CGFloat = 24
+
+    var body: some View {
+        HStack(spacing: 0.5) {
+            Text("p")
+                .font(.system(size: fontSize, weight: .heavy, design: .rounded))
+            ZStack {
+                Circle()
+                    .trim(from: 0.16, to: 0.84)
+                    .rotation(.degrees(-90))
+                    .stroke(Color.primary, style: StrokeStyle(lineWidth: fontSize * 0.13, lineCap: .round))
+                    .frame(width: fontSize * 0.62, height: fontSize * 0.62)
+                Capsule()
+                    .fill(Color(red: 0.145, green: 0.388, blue: 0.922))
+                    .frame(width: fontSize * 0.13, height: fontSize * 0.34)
+                    .offset(y: -fontSize * 0.22)
+            }
+            .offset(y: fontSize * 0.08)
+            Text("ff")
+                .font(.system(size: fontSize, weight: .heavy, design: .rounded))
+                .tracking(-0.8)
+        }
+        .accessibilityLabel("poff")
+    }
+}
+
 /// Fiziksel 50x50x15 mm 4 köşeli kanallı + oyma "poff" yazılı bloğun etkileşimli SwiftUI görseli.
-struct BlokHardwareView: View {
-    let colorway: BlokColorway
+struct PoffHardwareView: View {
+    let colorway: PoffColorway
     let isLocked: Bool
     let isScanning: Bool
     var size: CGFloat = 192
@@ -14,19 +42,18 @@ struct BlokHardwareView: View {
             if isLocked || isScanning {
                 RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
                     .stroke(
-                        isLocked ? Color.blue.opacity(0.45) : Color.white.opacity(0.35),
+                        Color(red: 0.145, green: 0.388, blue: 0.922).opacity(isLocked ? 0.55 : 0.40),
                         lineWidth: 2.5
                     )
                     .frame(width: size + 24, height: size + 24)
                     .scaleEffect(pulse ? 1.07 : 0.98)
-                    .opacity(pulse ? 0.15 : 0.7)
+                    .opacity(pulse ? 0.14 : 0.72)
                     .animation(
                         .easeInOut(duration: isScanning ? 0.9 : 2.2).repeatForever(autoreverses: true),
                         value: pulse
                     )
             }
 
-            // Ana kare gövde (50x50 mm, r = 9.5 mm)
             RoundedRectangle(cornerRadius: size * 0.19, style: .continuous)
                 .fill(
                     LinearGradient(
@@ -44,7 +71,7 @@ struct BlokHardwareView: View {
                         .strokeBorder(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(colorway.isLightSurface ? 0.80 : 0.20),
+                                    Color.white.opacity(colorway.isLightSurface ? 0.85 : 0.22),
                                     colorway.edgeColor.opacity(0.92)
                                 ],
                                 startPoint: .topLeading,
@@ -54,7 +81,6 @@ struct BlokHardwareView: View {
                         )
                 }
                 .overlay {
-                    // 4 köşeli ince Brick tarzı kesikli kenar kanalı
                     let inset = size * 0.15
                     let dashLen = size * 0.42
                     let gapLen = size * 0.14
@@ -75,7 +101,7 @@ struct BlokHardwareView: View {
                             .foregroundStyle(
                                 colorway.isLightSurface
                                     ? Color.black.opacity(0.72)
-                                    : Color.white.opacity(0.84)
+                                    : Color.white.opacity(0.86)
                             )
                             .shadow(color: .black.opacity(colorway.isLightSurface ? 0.08 : 0.45), radius: 1, y: 1)
 
@@ -84,16 +110,16 @@ struct BlokHardwareView: View {
                             .foregroundStyle(
                                 colorway.isLightSurface
                                     ? Color.black.opacity(isLocked ? 0.55 : 0.28)
-                                    : Color.white.opacity(isLocked ? 0.72 : 0.32)
+                                    : Color.white.opacity(isLocked ? 0.72 : 0.34)
                             )
                             .contentTransition(.symbolEffect(.replace))
                     }
                 }
                 .shadow(
-                    color: .black.opacity(isLocked ? 0.65 : 0.45),
+                    color: .black.opacity(isLocked ? 0.42 : 0.28),
                     radius: isLocked ? 28 : 18,
                     x: 0,
-                    y: isLocked ? 18 : 10
+                    y: isLocked ? 16 : 10
                 )
                 .scaleEffect(isLocked ? 0.96 : 1.0)
                 .animation(.spring(response: 0.42, dampingFraction: 0.72), value: isLocked)

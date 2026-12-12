@@ -28,18 +28,17 @@ final class NFCManager: NSObject, ObservableObject {
     private var session: NFCNDEFReaderSession?
     #endif
     private var activeMode: ScanMode = .read
-    private var onReadSuccess: ((BlokCrypto.ParsedPayload) -> Void)?
+    private var onReadSuccess: ((PoffCrypto.ParsedPayload) -> Void)?
     private var onWriteSuccess: ((String) -> Void)?
 
-    /// Blok cihazını okumak için NFC oturumu başlatır.
     func startReadScan(
-        alertMessage: String = "iPhone'unun üst kısmını Blok'a yaklaştır",
-        onSuccess: @escaping (BlokCrypto.ParsedPayload) -> Void
+        alertMessage: String = "iPhone'unun üst kısmını poff'a yaklaştır",
+        onSuccess: @escaping (PoffCrypto.ParsedPayload) -> Void
     ) {
         lastErrorMessage = nil
 
         #if targetEnvironment(simulator)
-        lastErrorMessage = "Simülatörde fiziksel NFC donanımı yok. Test butonunu kullanabilirsin."
+        lastErrorMessage = "Simülatörde fiziksel NFC yok. Bloğa dokunarak test edebilirsin."
         return
         #elseif canImport(CoreNFC)
         guard NFCNDEFReaderSession.readingAvailable else {
@@ -60,7 +59,7 @@ final class NFCManager: NSObject, ObservableObject {
         #endif
     }
 
-    /// Üretici Modu: Boş bir NTAG215 çipine imzalı Blok kimliği yazar.
+    /// Üretici Modu: Boş Anti-Metal NTAG215 çipine imzalı poff kimliği yazar.
     func startWriteProvisioning(
         serialNumber: String,
         onSuccess: @escaping (String) -> Void
@@ -75,12 +74,12 @@ final class NFCManager: NSObject, ObservableObject {
             lastErrorMessage = "Bu cihazda NFC yazma desteklenmiyor."
             return
         }
-        activeMode = .write(serialNumber: BlokCrypto.normalizeSerial(serialNumber))
+        activeMode = .write(serialNumber: PoffCrypto.normalizeSerial(serialNumber))
         onReadSuccess = nil
         onWriteSuccess = onSuccess
 
         let reader = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
-        reader.alertMessage = "Boş NTAG215 çipi iPhone'un üst kısmına yaklaştır (\(serialNumber))"
+        reader.alertMessage = "Boş NTAG215 çipini iPhone'un üst kısmına yaklaştır (\(serialNumber))"
         session = reader
         isScanning = true
         reader.begin()
@@ -103,7 +102,6 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
             self.isScanning = false
             self.session = nil
             let nsError = error as NSError
-            // Kullanıcı iptali (200) veya ilk okuma sonrası normal kapanış (204) hata değildir
             if nsError.code != NFCReaderError.readerSessionInvalidationErrorUserCanceled.rawValue &&
                 nsError.code != NFCReaderError.readerSessionInvalidationErrorFirstNDEFTagRead.rawValue {
                 self.lastErrorMessage = error.localizedDescription
@@ -151,7 +149,7 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
                         return
                     }
 
-                    let uriString = BlokCrypto.makeSignedURI(serialNumber: serial)
+                    let uriString = PoffCrypto.makeSignedURI(serialNumber: serial)
                     guard let url = URL(string: uriString),
                           let payload = NFCNDEFPayload.wellKnownTypeURIPayload(url: url) else {
                         session.invalidate(errorMessage: "İmza paketi oluşturulamadı.")
@@ -163,7 +161,7 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
                             session.invalidate(errorMessage: "Yazma başarısız: \(writeError.localizedDescription)")
                             return
                         }
-                        session.alertMessage = "Blok \(serial) başarıyla kodlandı!"
+                        session.alertMessage = "poff \(serial) başarıyla kodlandı!"
                         session.invalidate()
                         DispatchQueue.main.async {
                             self.onWriteSuccess?(uriString)
@@ -178,8 +176,8 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
         for message in messages {
             for record in message.records {
                 if let url = record.wellKnownTypeURIPayload()?.absoluteString,
-                   let parsed = BlokCrypto.verifyPayload(url) {
-                    session.alertMessage = "Blok doğrulandı (\(parsed.serialNumber))"
+                   let parsed = PoffCrypto.verifyPayload(url) {
+                    session.alertMessage = "poff doğrulandı (\(parsed.serialNumber))"
                     session.invalidate()
                     DispatchQueue.main.async {
                         self.onReadSuccess?(parsed)
@@ -187,8 +185,8 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
                     return
                 }
                 if let text = String(data: record.payload, encoding: .utf8),
-                   let parsed = BlokCrypto.verifyPayload(text) {
-                    session.alertMessage = "Blok doğrulandı (\(parsed.serialNumber))"
+                   let parsed = PoffCrypto.verifyPayload(text) {
+                    session.alertMessage = "poff doğrulandı (\(parsed.serialNumber))"
                     session.invalidate()
                     DispatchQueue.main.async {
                         self.onReadSuccess?(parsed)
@@ -197,7 +195,7 @@ extension NFCManager: NFCNDEFReaderSessionDelegate {
                 }
             }
         }
-        session.invalidate(errorMessage: "Bu NFC etiketi onaylı bir Blok cihazı değil.")
+        session.invalidate(errorMessage: "Bu NFC etiketi onaylı bir poff cihazı değil.")
     }
 }
 #endif

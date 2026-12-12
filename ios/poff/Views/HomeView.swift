@@ -1,34 +1,32 @@
 import SwiftUI
 
 struct HomeView: View {
-    @EnvironmentObject private var store: BlokStore
+    @EnvironmentObject private var store: PoffStore
     @State private var showColorSheet = false
     @State private var showEmergencySheet = false
 
+    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color(red: 0.05, green: 0.055, blue: 0.065)
-                    .ignoresSafeArea()
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 26) {
-                        headerBar
-                        statusHero
-                        modeSelectorSection
-                        actionControls
-                        if store.isLocked {
-                            emergencyUnlockBar
-                        }
-                        if store.screenTimeManager.authorizationState == .notDetermined {
-                            screenTimeBanner
-                        }
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 24) {
+                    headerBar
+                    statusHero
+                    modeSelectorSection
+                    actionControls
+                    if store.isLocked {
+                        emergencyUnlockBar
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
-                    .padding(.bottom, 36)
+                    if store.screenTimeManager.authorizationState == .notDetermined {
+                        screenTimeBanner
+                    }
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 36)
             }
+            .background(Color(.systemBackground).ignoresSafeArea())
             .sheet(isPresented: $showColorSheet) {
                 ColorwayPickerSheet()
                     .presentationDetents([.height(380)])
@@ -42,16 +40,11 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Subviews
-
     private var headerBar: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("poff")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .tracking(-0.8)
-                    .foregroundStyle(.white)
-                Text(store.pairedBlok?.serialNumber ?? "Cihaz Eşleşmedi")
+                PoffWordmarkView(fontSize: 25)
+                Text(store.pairedPoff?.serialNumber ?? "Cihaz Eşleşmedi")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -64,41 +57,39 @@ struct HomeView: View {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(store.selectedColorway.bodyColor)
-                        .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                        .overlay(Circle().stroke(Color.primary.opacity(0.25), lineWidth: 1))
                         .frame(width: 14, height: 14)
                     Text(store.selectedColorway.displayName)
-                        .font(.caption.weight(.medium))
+                        .font(.caption.weight(.semibold))
                 }
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Color.white.opacity(0.08), in: Capsule())
+                .background(Color(.secondarySystemBackground), in: Capsule())
             }
         }
     }
 
     private var statusHero: some View {
-        VStack(spacing: 22) {
-            // Durum rozeti
+        VStack(spacing: 20) {
             HStack(spacing: 7) {
                 Circle()
-                    .fill(store.isLocked ? Color.green : Color.gray.opacity(0.6))
+                    .fill(store.isLocked ? brandBlue : Color.gray.opacity(0.5))
                     .frame(width: 8, height: 8)
-                Text(store.isLocked ? "ODAK KİLİDİ AKTİF" : "SERBEST MOD")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.6)
-                    .foregroundStyle(store.isLocked ? .white : .secondary)
+                Text(store.isLocked ? "POFF AKTİF" : "SERBEST MOD")
+                    .font(.caption.weight(.bold))
+                    .tracking(1.4)
+                    .foregroundStyle(store.isLocked ? brandBlue : .secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .background(Color.white.opacity(0.06), in: Capsule())
+            .background(Color(.secondarySystemBackground), in: Capsule())
 
-            // Fiziksel Blok illüstrasyonu
-            BlokHardwareView(
+            PoffHardwareView(
                 colorway: store.selectedColorway,
                 isLocked: store.isLocked,
                 isScanning: store.nfcManager.isScanning,
-                size: 196
+                size: 192
             )
             .padding(.vertical, 6)
             .onTapGesture {
@@ -109,26 +100,23 @@ struct HomeView: View {
                 }
             }
 
-            // Canlı sayaç veya günlük özet
             if store.isLocked, let start = store.activeSessionStart {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let elapsed = max(0, context.date.timeIntervalSince(start))
-                    VStack(spacing: 6) {
+                    VStack(spacing: 5) {
                         Text(formatTimer(elapsed))
-                            .font(.system(size: 42, weight: .semibold, design: .rounded))
+                            .font(.system(size: 42, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                            .foregroundStyle(.white)
                         Text("\(store.activeMode.name) • Dikkat dağıtanlar kapalı")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                 }
             } else {
-                VStack(spacing: 6) {
+                VStack(spacing: 5) {
                     Text(formatMinutes(store.todayFocusMinutes))
-                        .font(.system(size: 36, weight: .semibold, design: .rounded))
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.white)
                     Text("Bugün geri kazanılan odak süresi")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -136,22 +124,22 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
     }
 
     private var modeSelectorSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("ODAK MODU")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.2)
+                    .font(.caption.weight(.bold))
+                    .tracking(1.1)
                     .foregroundStyle(.secondary)
                 Spacer()
                 let appCount = store.screenTimeManager.selectedCountSummary(
                     for: store.activeMode.id,
                     fallbackCount: store.activeMode.previewAppNames.count
                 )
-                Text("\(appCount) uygulama kilitlenecek")
+                Text("\(appCount) uygulama")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -163,18 +151,18 @@ struct HomeView: View {
                         Button {
                             store.selectMode(mode)
                         } label: {
-                            HStack(spacing: 8) {
+                            HStack(spacing: 7) {
                                 Image(systemName: mode.symbolName)
                                     .font(.subheadline)
                                 Text(mode.name)
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.subheadline.weight(.semibold))
                             }
-                            .foregroundStyle(selected ? .black : .white.opacity(0.85))
-                            .padding(.horizontal, 14)
+                            .foregroundStyle(selected ? .white : .primary)
+                            .padding(.horizontal, 15)
                             .padding(.vertical, 10)
                             .background(
-                                selected ? Color.white : Color.white.opacity(0.08),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                selected ? brandBlue : Color(.secondarySystemBackground),
+                                in: Capsule()
                             )
                         }
                         .disabled(store.isLocked)
@@ -186,7 +174,7 @@ struct HomeView: View {
     }
 
     private var actionControls: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Button {
                 if store.nfcManager.isHardwareSupported {
                     store.triggerNFCToggle()
@@ -200,15 +188,14 @@ struct HomeView: View {
                     Text(store.isLocked ? "Kilidi Açmak İçin poff'a Dokundur" : "Kilitlemek İçin poff'a Dokundur")
                         .font(.headline)
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 17)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(brandBlue, in: Capsule())
             }
 
-            // Simülatör / geliştirici test bilgisi
             if !store.nfcManager.isHardwareSupported {
-                Text("Simülatör modu: Yukarıdaki buton veya bloğa dokunarak NFC temasını test edebilirsin.")
+                Text("Simülatör modu: Butona veya bloğa dokunarak NFC temasını test edebilirsin.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -234,7 +221,7 @@ struct HomeView: View {
                     .font(.caption.weight(.medium))
             }
             .foregroundStyle(.secondary)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
         }
     }
 
@@ -242,12 +229,11 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "hourglass")
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(brandBlue)
                 Text("Ekran Süresi İzni Gerekli")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
             }
-            Text("Blok'un seçtiğin uygulamaları gerçekten kilitleyebilmesi için Apple Ekran Süresi izni vermelisin.")
+            Text("poff'un seçtiğin uygulamaları sistem düzeyinde kilitleyebilmesi için Apple Ekran Süresi izni vermelisin.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -256,74 +242,61 @@ struct HomeView: View {
             } label: {
                 Text("İzin Ver")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 14)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Color.white, in: Capsule())
+                    .background(brandBlue, in: Capsule())
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.white.opacity(0.1), lineWidth: 1)
-        )
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func formatTimer(_ seconds: TimeInterval) -> String {
         let total = Int(seconds)
-        let hrs = total / 3600
-        let mins = (total % 3600) / 60
-        let secs = total % 60
-        return String(format: "%02d:%02d:%02d", hrs, mins, secs)
+        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
     }
 
     private func formatMinutes(_ minutes: Int) -> String {
         let h = minutes / 60
         let m = minutes % 60
-        if h > 0 {
-            return "\(h)s \(m)dk"
-        }
-        return "\(m) dk"
+        return h > 0 ? "\(h)s \(m)dk" : "\(m) dk"
     }
 }
 
-// MARK: - 6 Renk Seçici Sheet
 private struct ColorwayPickerSheet: View {
-    @EnvironmentObject private var store: BlokStore
+    @EnvironmentObject private var store: PoffStore
     @Environment(\.dismiss) private var dismiss
 
-    private let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
-    ]
+    private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
 
     var body: some View {
         VStack(spacing: 20) {
             Text("poff Rengini Seç")
                 .font(.headline)
-                .foregroundStyle(.white)
-                .padding(.top, 16)
+                .padding(.top, 18)
 
             LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(BlokColorway.allCases) { color in
+                ForEach(PoffColorway.allCases) { color in
                     let isSelected = store.selectedColorway == color
                     Button {
                         store.selectColorway(color)
                     } label: {
                         VStack(spacing: 8) {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(color.bodyColor)
-                                .frame(width: 54, height: 54)
+                                .frame(width: 56, height: 56)
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(isSelected ? Color.white : color.edgeColor, lineWidth: isSelected ? 2.5 : 1.2)
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .stroke(
+                                            isSelected ? Color(red: 0.145, green: 0.388, blue: 0.922) : color.edgeColor,
+                                            lineWidth: isSelected ? 3 : 1.2
+                                        )
                                 }
                             Text(color.displayName)
-                                .font(.caption.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? .white : .secondary)
+                                .font(.caption.weight(isSelected ? .bold : .regular))
+                                .foregroundStyle(isSelected ? .primary : .secondary)
                         }
                     }
                 }
@@ -332,20 +305,18 @@ private struct ColorwayPickerSheet: View {
 
             Button("Tamam") { dismiss() }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.vertical, 14)
+                .background(Color(red: 0.145, green: 0.388, blue: 0.922), in: Capsule())
                 .padding(.horizontal, 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(red: 0.08, green: 0.085, blue: 0.10))
     }
 }
 
-// MARK: - 3 Saniye Basılı Tutmalı Acil Kilit Açma
 private struct EmergencyUnlockSheet: View {
-    @EnvironmentObject private var store: BlokStore
+    @EnvironmentObject private var store: PoffStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var holdProgress: CGFloat = 0
@@ -361,21 +332,20 @@ private struct EmergencyUnlockSheet: View {
 
             Text("Acil Kilit Açma")
                 .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
 
-            Text("Blok'unu yanında taşımıyorsan kilidi buradan açabilirsin. Kalan acil hakkın: \(store.emergencyUnlocksRemaining)")
+            Text("poff'unu yanında taşımıyorsan kilidi buradan açabilirsin. Kalan acil hakkın: \(store.emergencyUnlocksRemaining)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
 
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.10))
+                Capsule()
+                    .fill(Color(.secondarySystemBackground))
                     .frame(height: 54)
 
                 GeometryReader { geo in
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    Capsule()
                         .fill(Color.orange)
                         .frame(width: geo.size.width * holdProgress, height: 54)
                 }
@@ -383,7 +353,6 @@ private struct EmergencyUnlockSheet: View {
 
                 Text(isHolding ? "Basılı tut..." : "Açmak için 3 saniye basılı tut")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, 20)
@@ -393,30 +362,25 @@ private struct EmergencyUnlockSheet: View {
                         guard !isHolding, store.emergencyUnlocksRemaining > 0 else { return }
                         startHold()
                     }
-                    .onEnded { _ in
-                        cancelHold()
-                    }
+                    .onEnded { _ in cancelHold() }
             )
 
             Button("Vazgeç") { dismiss() }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(red: 0.08, green: 0.085, blue: 0.10))
     }
 
     private func startHold() {
         isHolding = true
         holdProgress = 0
         holdTask = Task { @MainActor in
-            let steps = 30
-            for step in 1...steps {
+            for step in 1...30 {
                 try? await Task.sleep(for: .milliseconds(100))
                 if Task.isCancelled { return }
                 withAnimation(.linear(duration: 0.1)) {
-                    holdProgress = CGFloat(step) / CGFloat(steps)
+                    holdProgress = CGFloat(step) / 30.0
                 }
             }
             store.unlock(via: .emergency)
