@@ -335,7 +335,7 @@
           <text x="60" y="31" fill="currentColor" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="34" letter-spacing="-1.5">ff</text>
         </svg>
       </a>
-      <p>© 2026 poff.com.tr • Türkiye’de tasarlandı ve üretildi.</p>
+      <p>© 2026 poff.com.tr • Türkiye’de tasarlandı ve üretildi • <a href="https://wa.me/905347843484" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;">WhatsApp Destek</a></p>
     </div>
   </footer>
 
@@ -383,17 +383,20 @@
           </div>
 
           <button type="submit" class="btn btn-blue btn-block btn-lg" id="submitBtn">
-            Ön Sipariş Sırasına Gir
+            WhatsApp ile Ön Sipariş Gönder
           </button>
-          <p class="form-note">Bilgilerin sadece kargo onayı için kullanılır, spam gönderilmez.</p>
+          <p class="form-note">Şimdi ödeme alınmaz — mesajın doğrudan WhatsApp hattımıza yönlendirilir.</p>
         </form>
       </div>
 
       <div id="orderSuccessWrap" class="hidden success-box">
         <div class="success-icon">✓</div>
-        <h3>Sıran Ayrıldı!</h3>
+        <h3>Sipariş Mesajın Hazır!</h3>
         <p id="successSummary"></p>
-        <button type="button" class="btn btn-dark btn-block" onclick="closeOrderModal()">Tamam</button>
+        <a id="waRetryLink" href="https://wa.me/905347843484" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-block" style="text-decoration:none;margin-bottom:10px;">
+          WhatsApp'ta Gönder
+        </a>
+        <button type="button" class="btn btn-soft btn-block" onclick="closeOrderModal()">Kapat</button>
       </div>
     </div>
   </div>

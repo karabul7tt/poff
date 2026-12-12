@@ -3,7 +3,8 @@
 // Gerçek sipariş toplamak için ücretsiz Formspree linkini aşağıya ekle:
 // ---------------------------------------------------------------------------
 const BRAND_NAME = "poff";
-const FORMSPREE_ENDPOINT = ""; // Örn: "https://formspree.io/f/xxxxxxxx"
+const WHATSAPP_NUMBER = "905347843484"; // +90 534 784 34 84
+const FORMSPREE_ENDPOINT = ""; // İsteğe bağlı e-posta yedeği: "https://formspree.io/f/xxxxxxxx"
 
 const COLORS = [
   { id: "black", name: "Siyah",    bg: "#1A1B1F", border: "#2F3138", light: false },
@@ -140,11 +141,26 @@ function setOrderPlan(plan) {
   document.getElementById("color2Field").classList.toggle("hidden", !isDuo);
 }
 
+function buildWhatsAppUrl(payload) {
+  const colorLine = payload.color2 !== "-"
+    ? `${payload.color1} + ${payload.color2}`
+    : payload.color1;
+  const lines = [
+    "Merhaba poff! İlk parti ön sipariş vermek istiyorum:",
+    "",
+    `• Paket: ${payload.plan}`,
+    `• Renk: ${colorLine}`,
+    `• Ad Soyad: ${payload.name}`,
+    `• İletişim: ${payload.contact}`,
+  ];
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 async function submitOrder(e) {
   e.preventDefault();
   const btn = document.getElementById("submitBtn");
   btn.disabled = true;
-  btn.textContent = "Kaydediliyor...";
+  btn.textContent = "WhatsApp açılıyor...";
 
   const payload = {
     brand: BRAND_NAME,
@@ -157,32 +173,39 @@ async function submitOrder(e) {
   };
 
   try {
+    const existing = JSON.parse(localStorage.getItem("poff_preorders") || "[]");
+    existing.push(payload);
+    localStorage.setItem("poff_preorders", JSON.stringify(existing));
+
     if (FORMSPREE_ENDPOINT) {
-      await fetch(FORMSPREE_ENDPOINT, {
+      fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
-      });
-    } else {
-      const existing = JSON.parse(localStorage.getItem("poff_preorders") || "[]");
-      existing.push(payload);
-      localStorage.setItem("poff_preorders", JSON.stringify(existing));
+      }).catch(() => {});
     }
+
+    const waUrl = buildWhatsAppUrl(payload);
+    const waRetryBtn = document.getElementById("waRetryLink");
+    if (waRetryBtn) waRetryBtn.href = waUrl;
 
     const colorText = activeOrderPlan === "duo"
       ? `${payload.color1} + ${payload.color2}`
       : payload.color1;
     document.getElementById("successSummary").textContent =
-      `${payload.name}, ${payload.plan} (${colorText}) için sıran kaydedildi. İlk parti kargoya hazır olduğunda ${payload.contact} üzerinden sana ulaşacağız.`;
+      `${payload.name}, ${payload.plan} (${colorText}) için WhatsApp sipariş mesajın hazırlandı. Otomatik açılmadıysa aşağıdaki butona dokunabilirsin.`;
 
     document.getElementById("orderFormWrap").classList.add("hidden");
     document.getElementById("orderSuccessWrap").classList.remove("hidden");
     document.getElementById("orderForm").reset();
+
+    // iOS/Instagram uygulama içi tarayıcı dahil güvenilir WhatsApp yönlendirmesi
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   } catch (err) {
     alert("Bir bağlantı hatası oldu, lütfen tekrar dene.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Ön Sipariş Sırasına Gir";
+    btn.textContent = "WhatsApp ile Ön Sipariş Gönder";
   }
 }
 
