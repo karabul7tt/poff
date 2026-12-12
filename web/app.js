@@ -1,9 +1,8 @@
 // ---------------------------------------------------------------------------
-// poff — Canlı Demo & Bekleme Listesi Scripti
-// Kayıtların e-postana düşmesi için ücretsiz Formspree linki ekleyebilirsin:
+// poff — Canlı Demo & Bekleme Listesi (FormSubmit E-posta Entegrasyonu)
 // ---------------------------------------------------------------------------
 const BRAND_NAME = "poff";
-const FORMSPREE_ENDPOINT = ""; // Örn: "https://formspree.io/f/xxxxxxxx"
+const WAITLIST_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mehmetkarabul7tt@gmail.com";
 
 const COLORS = [
   { id: "black", name: "Siyah",    bg: "#1A1B1F", border: "#2F3138", light: false },
@@ -156,12 +155,27 @@ async function submitOrder(e) {
     existing.push(payload);
     localStorage.setItem("poff_waitlist", JSON.stringify(existing));
 
-    if (FORMSPREE_ENDPOINT) {
-      await fetch(FORMSPREE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const res = await fetch(WAITLIST_EMAIL_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        _subject: `poff.com.tr — Yeni Kayıt (${payload.name})`,
+        _template: "table",
+        _captcha: "false",
+        "Ad Soyad": payload.name,
+        "İletişim": payload.contact,
+        "Seçim": payload.plan,
+        "1. Renk": payload.color1,
+        "2. Renk": payload.color2,
+        "Tarih": new Date().toLocaleString("tr-TR"),
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
 
     const colorText = activeOrderPlan === "duo"
@@ -174,7 +188,7 @@ async function submitOrder(e) {
     document.getElementById("orderSuccessWrap").classList.remove("hidden");
     document.getElementById("orderForm").reset();
   } catch (err) {
-    alert("Bir bağlantı hatası oldu, lütfen tekrar dene.");
+    alert("Kayıt gönderilirken bir hata oldu, lütfen tekrar dene.");
   } finally {
     btn.disabled = false;
     btn.textContent = "Listeye Katıl";
