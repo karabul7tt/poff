@@ -38,16 +38,12 @@
       <nav class="nav-links">
         <a href="#urunler">Tasarım</a>
         <a href="#nasil-calisir">Nasıl Çalışır?</a>
-        <a href="#fiyatlar">Sipariş</a>
+        <a href="#fiyatlar">İlk Parti</a>
         <a href="#sss">SSS</a>
       </nav>
 
-      <button type="button" class="nav-cta-icon" onclick="openOrderModal('single')" aria-label="Sipariş Ver">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
+      <button type="button" class="nav-cta-pill" onclick="openWaitlistModal('single')">
+        Haberdar Ol
       </button>
     </header>
   </div>
@@ -63,7 +59,7 @@
             Açmak için yerinden kalkıp tekrar dokundurman gerekir.
           </p>
           <div class="hero-actions">
-            <a href="#fiyatlar" class="btn btn-blue btn-lg">poff’unu Seç</a>
+            <button type="button" class="btn btn-blue btn-lg" onclick="openWaitlistModal('single')">Bekleme Listesine Katıl</button>
             <a href="#nasil-calisir" class="btn btn-ghost btn-lg">Nasıl çalışır?</a>
           </div>
         </div>
@@ -80,7 +76,7 @@
       <div class="container">
         <h2 class="section-title left">Tasarım</h2>
         <div class="product-showcase-grid">
-          <article class="showcase-card" onclick="openOrderModal('single')">
+          <article class="showcase-card" onclick="openWaitlistModal('single')">
             <img src="assets/poff-colors.jpg" alt="poff 6 mat renk seçeneği" />
             <div class="showcase-scrim"></div>
             <div class="showcase-overlay">
@@ -89,7 +85,7 @@
             </div>
           </article>
 
-          <article class="showcase-card" onclick="openOrderModal('single')">
+          <article class="showcase-card" onclick="openWaitlistModal('single')">
             <img src="assets/poff-front-back.jpg" alt="poff ön ve arka yüz detayı" />
             <div class="showcase-scrim"></div>
             <div class="showcase-overlay">
@@ -205,12 +201,12 @@
       </div>
     </section>
 
-    <!-- SİPARİŞ / FİYAT -->
+    <!-- İLK PARTİ / BEKLEME LİSTESİ -->
     <section class="section section-soft" id="fiyatlar">
       <div class="container">
         <div class="center-head">
-          <h2 class="section-title">poff’unu Seç</h2>
-          <p class="section-sub">Aylık abonelik yok. iOS uygulaması ücretsiz. Ödeme şimdi alınmaz, ürün hazır olduğunda WhatsApp’tan onaylanır.</p>
+          <h2 class="section-title">Çok Yakında</h2>
+          <p class="section-sub">Aylık abonelik yok. iPhone uygulaması ücretsiz. İlk parti açıldığında ilk haberdar olmak için rengini seç.</p>
         </div>
 
         <div class="pricing-grid">
@@ -227,8 +223,8 @@
               <li>Ücretsiz iPhone uygulaması</li>
               <li>Sınırsız odak modu ve istatistik</li>
             </ul>
-            <button type="button" class="btn btn-dark btn-block" onclick="openOrderModal('single')">
-              Sipariş Ver
+            <button type="button" class="btn btn-dark btn-block" onclick="openWaitlistModal('single')">
+              Haberdar Ol
             </button>
           </div>
 
@@ -247,8 +243,8 @@
               <li>Tek kargo &amp; öncelikli gönderim</li>
               <li>Ücretsiz iPhone uygulaması</li>
             </ul>
-            <button type="button" class="btn btn-blue btn-block" onclick="openOrderModal('duo')">
-              İkili Sipariş Ver
+            <button type="button" class="btn btn-blue btn-block" onclick="openWaitlistModal('duo')">
+              Bekleme Listesine Katıl
             </button>
           </div>
         </div>
@@ -271,8 +267,8 @@
           <p>İlk sürüm iOS 17 ve üzeri NFC destekli tüm iPhone’larla (iPhone XS ve sonrası) tam uyumludur.</p>
         </details>
         <details class="faq-item">
-          <summary>Sipariş verince hemen ödeme alınıyor mu?</summary>
-          <p>Hayır. Rengini ve sıranı WhatsApp üzerinden ücretsiz ayırtıyorsun; kargoya hazır olduğu gün onayını alıp gönderiyoruz.</p>
+          <summary>Ne zaman satışa çıkacak?</summary>
+          <p>İlk parti üretim ve iOS uygulaması son aşamada. Bekleme listesine katılanlara satış açıldığı an öncelikli erişim verilecek.</p>
         </details>
       </div>
     </section>
@@ -286,22 +282,22 @@
           <line x1="12" y1="2.5" x2="12" y2="11.2" stroke="#2563EB" stroke-width="3.0" stroke-linecap="round"/>
         </svg><span>ff</span>
       </a>
-      <p>© 2026 poff.com.tr • <a href="https://wa.me/905347843484" target="_blank" rel="noopener noreferrer" class="footer-link">WhatsApp</a></p>
+      <p>© 2026 poff.com.tr • Türkiye’de tasarlandı.</p>
     </div>
   </footer>
 
-  <!-- SİPARİŞ MODALI -->
+  <!-- BEKLEME LİSTESİ MODALI -->
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" onclick="closeOrderModal()" aria-label="Kapat">×</button>
 
       <div id="orderFormWrap">
-        <h3 id="modalTitle">poff Siparişi</h3>
-        <p class="modal-sub">Şimdi ödeme alınmaz. Seçimin doğrudan WhatsApp hattımıza iletilir.</p>
+        <h3 id="modalTitle">Bekleme Listesi</h3>
+        <p class="modal-sub">İlk parti açıldığında ilk sana haber verelim.</p>
 
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="field">
-            <label>Seçim</label>
+            <label>Tercihin</label>
             <div class="segmented">
               <button type="button" class="seg-btn active" id="segSingle" onclick="setOrderPlan('single')">
                 Tekli — 499 TL
@@ -323,29 +319,26 @@
           </div>
 
           <div class="field">
-            <label for="customerName">Ad Soyad</label>
-            <input id="customerName" name="name" type="text" placeholder="Örn. Mehmet Kaya" required />
+            <label for="customerName">Adın</label>
+            <input id="customerName" name="name" type="text" placeholder="Ad Soyad" required />
           </div>
 
           <div class="field">
-            <label for="customerContact">Telefon veya E-posta</label>
-            <input id="customerContact" name="contact" type="text" placeholder="05XX XXX XX XX" required />
+            <label for="customerContact">E-posta veya Instagram</label>
+            <input id="customerContact" name="contact" type="text" placeholder="ornek@mail.com veya @kullaniciadi" required />
           </div>
 
           <button type="submit" class="btn btn-blue btn-block btn-lg" id="submitBtn">
-            WhatsApp ile Gönder
+            Listeye Katıl
           </button>
         </form>
       </div>
 
       <div id="orderSuccessWrap" class="hidden success-box">
         <div class="success-icon">✓</div>
-        <h3>Mesajın Hazır</h3>
+        <h3>Listedesin!</h3>
         <p id="successSummary"></p>
-        <a id="waRetryLink" href="https://wa.me/905347843484" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-block" style="text-decoration:none;margin-bottom:10px;">
-          WhatsApp’ta Aç
-        </a>
-        <button type="button" class="btn btn-ghost btn-block" onclick="closeOrderModal()">Kapat</button>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeOrderModal()">Tamam</button>
       </div>
     </div>
   </div>

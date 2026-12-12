@@ -1,10 +1,9 @@
 // ---------------------------------------------------------------------------
-// poff — Ön Sipariş & Canlı Demo Scripti
-// Gerçek sipariş toplamak için ücretsiz Formspree linkini aşağıya ekle:
+// poff — Canlı Demo & Bekleme Listesi Scripti
+// Kayıtların e-postana düşmesi için ücretsiz Formspree linki ekleyebilirsin:
 // ---------------------------------------------------------------------------
 const BRAND_NAME = "poff";
-const WHATSAPP_NUMBER = "905347843484"; // +90 534 784 34 84
-const FORMSPREE_ENDPOINT = ""; // İsteğe bağlı e-posta yedeği: "https://formspree.io/f/xxxxxxxx"
+const FORMSPREE_ENDPOINT = ""; // Örn: "https://formspree.io/f/xxxxxxxx"
 
 const COLORS = [
   { id: "black", name: "Siyah",    bg: "#1A1B1F", border: "#2F3138", light: false },
@@ -59,7 +58,7 @@ function initSwatches() {
     select1.add(new Option(c.name, c.name));
     select2.add(new Option(c.name, c.name));
   });
-  select2.selectedIndex = 1; // 2. varsayılan renk Beyaz
+  select2.selectedIndex = 1;
   applyColor(COLORS[0], container.firstChild);
 }
 
@@ -107,18 +106,13 @@ function toggleDemoLock() {
   const poffEl = document.getElementById("poffVisual");
   poffEl.classList.toggle("is-locked", isDemoLocked);
 
-  document.getElementById("demoStatusPill").textContent = isDemoLocked
-    ? "KİLİTLENDİ"
-    : "BLOĞA DOKUN";
-  document.getElementById("poffTapCaption").textContent = isDemoLocked
-    ? "Aç"
-    : "Dokun";
-
+  document.getElementById("demoStatusPill").textContent = isDemoLocked ? "KİLİTLENDİ" : "BLOĞA DOKUN";
+  document.getElementById("poffTapCaption").textContent = isDemoLocked ? "Aç" : "Dokun";
   renderDemoPhone();
 }
 
-// Modal Yönetimi
-function openOrderModal(plan = "single") {
+// Bekleme Listesi Modalı
+function openWaitlistModal(plan = "single") {
   setOrderPlan(plan);
   document.getElementById("orderFormWrap").classList.remove("hidden");
   document.getElementById("orderSuccessWrap").classList.add("hidden");
@@ -141,26 +135,11 @@ function setOrderPlan(plan) {
   document.getElementById("color2Field").classList.toggle("hidden", !isDuo);
 }
 
-function buildWhatsAppUrl(payload) {
-  const colorLine = payload.color2 !== "-"
-    ? `${payload.color1} + ${payload.color2}`
-    : payload.color1;
-  const lines = [
-    "Merhaba poff! Sipariş vermek istiyorum:",
-    "",
-    `• Seçim: ${payload.plan}`,
-    `• Renk: ${colorLine}`,
-    `• Ad Soyad: ${payload.name}`,
-    `• İletişim: ${payload.contact}`,
-  ];
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-}
-
 async function submitOrder(e) {
   e.preventDefault();
   const btn = document.getElementById("submitBtn");
   btn.disabled = true;
-  btn.textContent = "WhatsApp açılıyor...";
+  btn.textContent = "Kaydediliyor...";
 
   const payload = {
     brand: BRAND_NAME,
@@ -173,39 +152,32 @@ async function submitOrder(e) {
   };
 
   try {
-    const existing = JSON.parse(localStorage.getItem("poff_preorders") || "[]");
+    const existing = JSON.parse(localStorage.getItem("poff_waitlist") || "[]");
     existing.push(payload);
-    localStorage.setItem("poff_preorders", JSON.stringify(existing));
+    localStorage.setItem("poff_waitlist", JSON.stringify(existing));
 
     if (FORMSPREE_ENDPOINT) {
-      fetch(FORMSPREE_ENDPOINT, {
+      await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
-      }).catch(() => {});
+      });
     }
-
-    const waUrl = buildWhatsAppUrl(payload);
-    const waRetryBtn = document.getElementById("waRetryLink");
-    if (waRetryBtn) waRetryBtn.href = waUrl;
 
     const colorText = activeOrderPlan === "duo"
       ? `${payload.color1} + ${payload.color2}`
       : payload.color1;
     document.getElementById("successSummary").textContent =
-      `${payload.name}, ${payload.plan} (${colorText}) için WhatsApp sipariş mesajın hazırlandı. Otomatik açılmadıysa aşağıdaki butona dokunabilirsin.`;
+      `${payload.name}, ${colorText} tercihin kaydedildi. İlk parti hazır olduğunda ilk sana haber vereceğiz.`;
 
     document.getElementById("orderFormWrap").classList.add("hidden");
     document.getElementById("orderSuccessWrap").classList.remove("hidden");
     document.getElementById("orderForm").reset();
-
-    // iOS/Instagram uygulama içi tarayıcı dahil güvenilir WhatsApp yönlendirmesi
-    window.open(waUrl, "_blank", "noopener,noreferrer");
   } catch (err) {
     alert("Bir bağlantı hatası oldu, lütfen tekrar dene.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "WhatsApp ile Gönder";
+    btn.textContent = "Listeye Katıl";
   }
 }
 

@@ -97,25 +97,25 @@ body {
   color: var(--text);
 }
 
-.nav-cta-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
+.nav-cta-pill {
   border: none;
-  background: rgba(37, 99, 235, 0.09);
-  color: var(--blue);
-  display: grid;
-  place-items: center;
+  background: var(--text);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
   cursor: pointer;
   transition: background 0.2s, transform 0.15s;
 }
 
-.nav-cta-icon:hover {
-  background: rgba(37, 99, 235, 0.16);
+.nav-cta-pill:hover {
+  background: #272b35;
 }
 
-.nav-cta-icon:active {
-  transform: scale(0.95);
+.nav-cta-pill:active {
+  transform: scale(0.96);
 }
 
 /* Butonlar */
