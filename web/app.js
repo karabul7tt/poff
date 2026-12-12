@@ -108,11 +108,11 @@ function toggleDemoLock() {
   poffEl.classList.toggle("is-locked", isDemoLocked);
 
   document.getElementById("demoStatusPill").textContent = isDemoLocked
-    ? "POFF KİLİDİ AKTİF"
-    : "CANLI DEMO — BLOĞA DOKUN";
+    ? "KİLİTLENDİ"
+    : "BLOĞA DOKUN";
   document.getElementById("poffTapCaption").textContent = isDemoLocked
-    ? "Açmak için dokun"
-    : "Dokun & Dene";
+    ? "Aç"
+    : "Dokun";
 
   renderDemoPhone();
 }
@@ -146,9 +146,9 @@ function buildWhatsAppUrl(payload) {
     ? `${payload.color1} + ${payload.color2}`
     : payload.color1;
   const lines = [
-    "Merhaba poff! İlk parti ön sipariş vermek istiyorum:",
+    "Merhaba poff! Sipariş vermek istiyorum:",
     "",
-    `• Paket: ${payload.plan}`,
+    `• Seçim: ${payload.plan}`,
     `• Renk: ${colorLine}`,
     `• Ad Soyad: ${payload.name}`,
     `• İletişim: ${payload.contact}`,
@@ -164,7 +164,7 @@ async function submitOrder(e) {
 
   const payload = {
     brand: BRAND_NAME,
-    plan: activeOrderPlan === "duo" ? "2'li Paket (899 TL)" : "Tekli (499 TL)",
+    plan: activeOrderPlan === "duo" ? "İkili (899 TL)" : "Tekli (499 TL)",
     color1: document.getElementById("color1Select").value,
     color2: activeOrderPlan === "duo" ? document.getElementById("color2Select").value : "-",
     name: document.getElementById("customerName").value.trim(),
@@ -205,7 +205,7 @@ async function submitOrder(e) {
     alert("Bir bağlantı hatası oldu, lütfen tekrar dene.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "WhatsApp ile Ön Sipariş Gönder";
+    btn.textContent = "WhatsApp ile Gönder";
   }
 }
 
