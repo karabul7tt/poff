@@ -72,13 +72,26 @@ final class ScreenTimeManager: ObservableObject {
 
     @MainActor
     @discardableResult
+    func requestAuthorizationIfNeeded() async -> Bool {
+        refreshAuthorizationStatus()
+        if authorizationState == .approved {
+            return true
+        }
+        return await requestAuthorization()
+    }
+
+    @MainActor
+    @discardableResult
     func requestAuthorization() async -> Bool {
         lastErrorMessage = nil
         #if targetEnvironment(simulator)
         authorizationState = .simulatorUnsupported
-        lastErrorMessage = "Apple Ekran Süresi izni ve gerçek uygulama kilidi sadece fiziksel bir iPhone'da çalışır."
         return false
         #elseif canImport(FamilyControls)
+        refreshAuthorizationStatus()
+        if authorizationState == .approved {
+            return true
+        }
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             refreshAuthorizationStatus()

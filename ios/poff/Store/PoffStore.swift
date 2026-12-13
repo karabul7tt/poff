@@ -14,6 +14,7 @@ final class PoffStore: ObservableObject {
     @Published var strictModeEnabled: Bool
     @Published var emergencyUnlocksRemaining: Int
     @Published var hasCompletedOnboarding: Bool
+    @Published var notificationsAuthorized: Bool = false
     @Published var shouldPromptAppSelection: Bool = false
     @Published var toastMessage: String?
 
@@ -91,6 +92,22 @@ final class PoffStore: ObservableObject {
         if self.isLocked && !screenTimeManager.isRunningOnSimulator {
             _ = screenTimeManager.applyShield(for: self.selectedModeID, strictMode: self.strictModeEnabled)
         }
+
+        Task { await refreshPermissionsStatus() }
+    }
+
+    /// İlk açılışta tüm gerekli izinleri tek seferde ister. Daha önce onaylananları tekrar sormaz.
+    @MainActor
+    func requestAllInitialPermissions() async {
+        _ = await screenTimeManager.requestAuthorizationIfNeeded()
+        notificationsAuthorized = await NotificationManager.shared.requestAuthorizationIfNeeded()
+    }
+
+    @MainActor
+    func refreshPermissionsStatus() async {
+        screenTimeManager.refreshAuthorizationStatus()
+        let status = await NotificationManager.shared.currentStatus()
+        notificationsAuthorized = (status == .authorized || status == .provisional || status == .ephemeral)
     }
 
     var activeMode: FocusMode {

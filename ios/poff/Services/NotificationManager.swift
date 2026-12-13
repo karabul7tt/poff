@@ -2,22 +2,39 @@ import Foundation
 import UserNotifications
 
 /// Programlanan odak saatleri geldiğinde iOS yerel bildirimi gönderen yönetici.
+/// Onay verilmişse tekrar izin istemez.
 final class NotificationManager {
     static let shared = NotificationManager()
     private let center = UNUserNotificationCenter.current()
 
     private init() {}
 
+    func currentStatus() async -> UNAuthorizationStatus {
+        let settings = await center.notificationSettings()
+        return settings.authorizationStatus
+    }
+
+    /// Yalnızca henüz karar verilmemişse (.notDetermined) sistem iznini ister.
+    /// Daha önce onaylandıysa tekrar sormadan doğrudan `true` döner.
     @discardableResult
-    func requestAuthorization() async -> Bool {
-        do {
-            return try await center.requestAuthorization(options: [.alert, .sound, .badge])
-        } catch {
+    func requestAuthorizationIfNeeded() async -> Bool {
+        let status = await currentStatus()
+        switch status {
+        case .authorized, .provisional, .ephemeral:
+            return true
+        case .notDetermined:
+            do {
+                return try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            } catch {
+                return false
+            }
+        case .denied:
+            return false
+        @unknown default:
             return false
         }
     }
 
-    /// Seçili modun programına göre her seçili gün için tekrarlayan yerel bildirim planlar.
     func syncSchedule(for mode: FocusMode, strictMode: Bool) async {
         removeSchedule(for: mode.id)
 
@@ -25,7 +42,7 @@ final class NotificationManager {
             return
         }
 
-        let granted = await requestAuthorization()
+        let granted = await requestAuthorizationIfNeeded()
         guard granted else { return }
 
         let timeText = String(format: "%02d:%02d", schedule.startHour, schedule.startMinute)
@@ -37,8 +54,6 @@ final class NotificationManager {
         content.sound = .default
 
         for day in schedule.weekdays {
-            // Bizim model: 1=Pzt ... 6=Cmt, 7=Paz
-            // Apple Calendar weekday: 1=Paz, 2=Pzt ... 7=Cmt
             let appleWeekday = (day == 7) ? 1 : (day + 1)
 
             var comps = DateComponents()

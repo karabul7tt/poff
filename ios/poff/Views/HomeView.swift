@@ -76,13 +76,10 @@ struct HomeView: View {
             return
         }
         Task {
-            store.screenTimeManager.refreshAuthorizationStatus()
-            if !store.screenTimeManager.authorizationState.isAuthorized {
-                let granted = await store.screenTimeManager.requestAuthorization()
-                if !granted {
-                    store.showToast("Uygulamalarını seçmek için Ekran Süresi izni gerekli.")
-                    return
-                }
+            let granted = await store.screenTimeManager.requestAuthorizationIfNeeded()
+            if !granted {
+                store.showToast("Uygulamalarını seçmek için Ekran Süresi izni gerekli.")
+                return
             }
             await MainActor.run {
                 showNativeAppPicker = true

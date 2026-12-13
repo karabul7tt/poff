@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: PoffStore
+    @Environment(\.scenePhase) private var scenePhase
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
 
     var body: some View {
@@ -43,6 +44,11 @@ struct ContentView: View {
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: store.toastMessage)
         .preferredColorScheme(store.theme.colorScheme)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await store.refreshPermissionsStatus() }
+            }
+        }
         .fullScreenCover(isPresented: Binding(
             get: { !store.hasCompletedOnboarding },
             set: { if !$0 { store.completeOnboarding() } }

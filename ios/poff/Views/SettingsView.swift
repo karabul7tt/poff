@@ -65,15 +65,34 @@ struct SettingsView: View {
 
                 Section("Sistem İzinleri") {
                     HStack {
-                        Label("Ekran Süresi API", systemImage: "hourglass")
+                        Label("Ekran Süresi", systemImage: "hourglass")
                         Spacer()
                         Text(store.screenTimeManager.authorizationState.displayLabel)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(store.screenTimeManager.authorizationState.isAuthorized ? .green : .secondary)
                     }
 
-                    Button("Ekran Süresi İznini İste / Yenile") {
-                        Task { await store.screenTimeManager.requestAuthorization() }
+                    if !store.screenTimeManager.authorizationState.isAuthorized && !store.screenTimeManager.isRunningOnSimulator {
+                        Button("Ekran Süresi İzni Ver") {
+                            Task { _ = await store.screenTimeManager.requestAuthorizationIfNeeded() }
+                        }
+                    }
+
+                    HStack {
+                        Label("Bildirimler", systemImage: "bell.fill")
+                        Spacer()
+                        Text(store.notificationsAuthorized ? "Onaylı" : "Kapalı")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
+                    }
+
+                    if !store.notificationsAuthorized {
+                        Button("Bildirim İzni Ver") {
+                            Task {
+                                let ok = await NotificationManager.shared.requestAuthorizationIfNeeded()
+                                await MainActor.run { store.notificationsAuthorized = ok }
+                            }
+                        }
                     }
 
                     HStack {
