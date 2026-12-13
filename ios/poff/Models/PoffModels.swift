@@ -73,14 +73,105 @@ enum PoffTheme: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+struct AppPresetItem: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let symbol: String
+    let tint: Color
+
+    init(_ name: String, symbol: String, tint: Color) {
+        self.id = name
+        self.name = name
+        self.symbol = symbol
+        self.tint = tint
+    }
+}
+
+struct AppPresetCategory: Identifiable {
+    let id: String
+    let title: String
+    let icon: String
+    let apps: [AppPresetItem]
+
+    static let all: [AppPresetCategory] = [
+        AppPresetCategory(
+            id: "social",
+            title: "Sosyal Medya",
+            icon: "bubble.left.and.bubble.right.fill",
+            apps: [
+                AppPresetItem("Instagram", symbol: "camera.fill", tint: .pink),
+                AppPresetItem("TikTok", symbol: "music.note", tint: .teal),
+                AppPresetItem("X", symbol: "at", tint: .primary),
+                AppPresetItem("Snapchat", symbol: "bolt.fill", tint: .yellow),
+                AppPresetItem("Reddit", symbol: "text.bubble.fill", tint: .orange)
+            ]
+        ),
+        AppPresetCategory(
+            id: "video",
+            title: "Video & Yayın",
+            icon: "play.rectangle.fill",
+            apps: [
+                AppPresetItem("YouTube", symbol: "play.fill", tint: .red),
+                AppPresetItem("Netflix", symbol: "film.fill", tint: .red),
+                AppPresetItem("Twitch", symbol: "video.fill", tint: .purple),
+                AppPresetItem("Kick", symbol: "tv.fill", tint: .green)
+            ]
+        ),
+        AppPresetCategory(
+            id: "other",
+            title: "Oyun, Alışveriş & Web",
+            icon: "bag.fill",
+            apps: [
+                AppPresetItem("Safari", symbol: "safari.fill", tint: .blue),
+                AppPresetItem("Trendyol", symbol: "bag.fill", tint: .orange),
+                AppPresetItem("Discord", symbol: "headphones", tint: .indigo),
+                AppPresetItem("Oyunlar", symbol: "gamecontroller.fill", tint: .mint)
+            ]
+        )
+    ]
+
+    static func item(named name: String) -> AppPresetItem {
+        for cat in all {
+            if let found = cat.apps.first(where: { $0.name == name }) {
+                return found
+            }
+        }
+        return AppPresetItem(name, symbol: "app.fill", tint: .blue)
+    }
+}
+
 struct FocusSchedule: Codable, Equatable {
     var isEnabled: Bool
     var startHour: Int
     var startMinute: Int
+    var endHour: Int
+    var endMinute: Int
+    /// 1 = Pzt ... 7 = Paz
+    var weekdays: [Int]
 
-    var formattedTime: String {
-        String(format: "%02d:%02d", startHour, startMinute)
+    init(
+        isEnabled: Bool = false,
+        startHour: Int = 22,
+        startMinute: Int = 30,
+        endHour: Int = 7,
+        endMinute: Int = 30,
+        weekdays: [Int] = [1, 2, 3, 4, 5]
+    ) {
+        self.isEnabled = isEnabled
+        self.startHour = startHour
+        self.startMinute = startMinute
+        self.endHour = endHour
+        self.endMinute = endMinute
+        self.weekdays = weekdays
     }
+
+    var formattedRange: String {
+        String(format: "%02d:%02d – %02d:%02d", startHour, startMinute, endHour, endMinute)
+    }
+
+    static let weekdayLabels: [(Int, String)] = [
+        (1, "Pt"), (2, "Sa"), (3, "Ça"), (4, "Pe"), (5, "Cu"), (6, "Ct"), (7, "Pz")
+    ]
 }
 
 struct FocusMode: Identifiable, Codable, Equatable {
@@ -112,9 +203,9 @@ struct FocusMode: Identifiable, Codable, Equatable {
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             name: "Ders & Çalışma",
             symbolName: "laptopcomputer",
-            description: "Sosyal medya ve video uygulamalarını kilitler",
+            description: "Sosyal medya ve video akışlarını susturur",
             previewAppNames: ["Instagram", "TikTok", "X", "YouTube"],
-            schedule: FocusSchedule(isEnabled: false, startHour: 9, startMinute: 0)
+            schedule: FocusSchedule(isEnabled: false, startHour: 9, startMinute: 0, endHour: 17, endMinute: 0, weekdays: [1, 2, 3, 4, 5])
         ),
         FocusMode(
             id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
@@ -122,20 +213,15 @@ struct FocusMode: Identifiable, Codable, Equatable {
             symbolName: "moon.stars.fill",
             description: "Gece yatakta kaydırmayı bitirir, aramalar açık kalır",
             previewAppNames: ["Instagram", "TikTok", "X", "YouTube", "Reddit", "Safari"],
-            schedule: FocusSchedule(isEnabled: false, startHour: 23, startMinute: 30)
+            schedule: FocusSchedule(isEnabled: false, startHour: 23, startMinute: 0, endHour: 7, endMinute: 30, weekdays: [1, 2, 3, 4, 5, 6, 7])
         ),
         FocusMode(
             id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!,
             name: "Sosyal Detoks",
             symbolName: "leaf.fill",
-            description: "Sadece dikkat dağıtan sosyal akışları susturur",
+            description: "Sadece dikkat dağıtan sosyal medyayı kapatır",
             previewAppNames: ["Instagram", "TikTok", "X"]
         )
-    ]
-
-    static let catalogPreviewApps: [String] = [
-        "Instagram", "TikTok", "X", "YouTube", "Reddit",
-        "Safari", "Trendyol", "Netflix", "Twitch", "Discord"
     ]
 }
 
@@ -148,7 +234,7 @@ enum UnlockMethod: String, Codable {
         switch self {
         case .nfc:       return "poff NFC"
         case .emergency: return "Acil Kilit Açma"
-        case .simulator: return "Simülatör"
+        case .simulator: return "Direkt Dokunuş"
         }
     }
 }

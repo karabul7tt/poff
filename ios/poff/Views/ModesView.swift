@@ -1,13 +1,10 @@
 import SwiftUI
 
-#if canImport(FamilyControls)
-import FamilyControls
-#endif
-
 struct ModesView: View {
     @EnvironmentObject private var store: PoffStore
     @State private var showAddMode = false
-    @State private var editingMode: FocusMode?
+    @State private var editingAppsMode: FocusMode?
+    @State private var editingScheduleMode: FocusMode?
 
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
 
@@ -16,21 +13,18 @@ struct ModesView: View {
             List {
                 Section {
                     ForEach(store.modes) { mode in
-                        Button {
-                            editingMode = mode
-                        } label: {
-                            HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 12) {
                                 Image(systemName: mode.symbolName)
                                     .font(.title3)
                                     .foregroundStyle(brandBlue)
-                                    .frame(width: 42, height: 42)
+                                    .frame(width: 40, height: 40)
                                     .background(brandBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
                                         Text(mode.name)
                                             .font(.headline)
-                                            .foregroundStyle(.primary)
                                         if mode.id == store.selectedModeID {
                                             Text("AKTİF")
                                                 .font(.system(size: 10, weight: .bold))
@@ -44,30 +38,46 @@ struct ModesView: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
-
-                                    HStack(spacing: 8) {
-                                        let count = store.screenTimeManager.selectedCountSummary(
-                                            for: mode.id,
-                                            fallbackCount: mode.previewAppNames.count
-                                        )
-                                        Text("\(count) uygulama")
-                                        if let sched = mode.schedule, sched.isEnabled {
-                                            Text("• \(sched.formattedTime)")
-                                                .foregroundStyle(brandBlue)
-                                        }
-                                    }
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
                                 }
+                                Spacer()
+                            }
+
+                            // İki hızlı aksiyon butonu: Uygulamalar + Zamanlama
+                            HStack(spacing: 8) {
+                                let count = store.screenTimeManager.selectedCountSummary(
+                                    for: mode.id,
+                                    fallbackCount: mode.previewAppNames.count
+                                )
+                                Button {
+                                    editingAppsMode = mode
+                                } label: {
+                                    Label("\(count) Uygulama", systemImage: "apps.iphone")
+                                        .font(.caption.weight(.semibold))
+                                        .padding(.horizontal, 11)
+                                        .padding(.vertical, 7)
+                                        .background(Color(.tertiarySystemBackground), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    editingScheduleMode = mode
+                                } label: {
+                                    let schedLabel = (mode.schedule?.isEnabled == true)
+                                        ? (mode.schedule?.formattedRange ?? "Program")
+                                        : "Program Ekle"
+                                    Label(schedLabel, systemImage: "clock")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(mode.schedule?.isEnabled == true ? brandBlue : .primary)
+                                        .padding(.horizontal, 11)
+                                        .padding(.vertical, 7)
+                                        .background(Color(.tertiarySystemBackground), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
 
                                 Spacer()
-
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
                             }
-                            .padding(.vertical, 4)
                         }
+                        .padding(.vertical, 6)
                     }
                     .onDelete { indexSet in
                         for index in indexSet {
@@ -75,9 +85,9 @@ struct ModesView: View {
                         }
                     }
                 } header: {
-                    Text("Odak Modları")
+                    Text("Modların & Otomatik Programlar")
                 } footer: {
-                    Text("Bir moda dokunarak kilitlenecek uygulamaları seçebilir veya hatırlatma saati ayarlayabilirsin.")
+                    Text("Her mod için farklı uygulama listesi ve otomatik başlangıç/bitiş saatleri belirleyebilirsin.")
                 }
             }
             .navigationTitle("Modlar")
@@ -95,118 +105,103 @@ struct ModesView: View {
             .sheet(isPresented: $showAddMode) {
                 AddModeSheet()
             }
-            .sheet(item: $editingMode) { mode in
-                ModeAppConfigSheet(mode: mode)
+            .sheet(item: $editingAppsMode) { mode in
+                QuickAppPickerSheet(mode: mode)
+            }
+            .sheet(item: $editingScheduleMode) { mode in
+                ScheduleEditorSheet(mode: mode)
+                    .presentationDetents([.height(430)])
+                    .presentationDragIndicator(.visible)
             }
         }
     }
 }
 
-private struct ModeAppConfigSheet: View {
+private struct ScheduleEditorSheet: View {
     @EnvironmentObject private var store: PoffStore
     @Environment(\.dismiss) private var dismiss
     let mode: FocusMode
 
-    @State private var showNativePicker = false
-    @State private var selectedPreviewApps: Set<String> = []
-    @State private var scheduleEnabled = false
-    @State private var scheduleDate = Date()
+    @State private var enabled = false
+    @State private var startDate = Date()
+    @State private var endDate = Date()
+    @State private var selectedDays: Set<Int> = [1, 2, 3, 4, 5]
 
-    #if canImport(FamilyControls)
-    @State private var nativeSelection = FamilyActivitySelection()
-    #endif
+    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
 
     var body: some View {
         NavigationStack {
-            List {
-                #if !targetEnvironment(simulator) && canImport(FamilyControls)
-                Section("Apple Ekran Süresi Uygulamaları") {
-                    Button {
-                        showNativePicker = true
-                    } label: {
-                        HStack {
-                            Label("Kilitlenecek Uygulamaları Seç", systemImage: "apps.iphone")
-                            Spacer()
-                            Text("\(nativeSelection.applicationTokens.count + nativeSelection.categoryTokens.count) seçili")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .familyActivityPicker(isPresented: $showNativePicker, selection: $nativeSelection)
-                    .onChange(of: nativeSelection) { _, newValue in
-                        store.screenTimeManager.setSelection(newValue, for: mode.id)
-                    }
-                }
-                #endif
-
-                Section("Günlük Hatırlatma / Zamanlama") {
-                    Toggle("Zamanlayıcıyı Aç", isOn: $scheduleEnabled)
-                    if scheduleEnabled {
-                        DatePicker("Başlangıç Saati", selection: $scheduleDate, displayedComponents: .hourAndMinute)
-                    }
-                }
-                .onChange(of: scheduleEnabled) { _, _ in saveSchedule() }
-                .onChange(of: scheduleDate) { _, _ in saveSchedule() }
-
+            Form {
                 Section {
-                    ForEach(FocusMode.catalogPreviewApps, id: \.self) { appName in
-                        let isOn = selectedPreviewApps.contains(appName)
-                        Button {
-                            if isOn {
-                                selectedPreviewApps.remove(appName)
-                            } else {
-                                selectedPreviewApps.insert(appName)
-                            }
-                            store.updatePreviewApps(for: mode.id, apps: Array(selectedPreviewApps).sorted())
-                        } label: {
-                            HStack {
-                                Text(appName)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(isOn ? Color(red: 0.145, green: 0.388, blue: 0.922) : .secondary)
+                    Toggle("Otomatik Programı Aç", isOn: $enabled)
+                        .tint(brandBlue)
+                }
+
+                if enabled {
+                    Section("Saat Aralığı") {
+                        DatePicker("Başlangıç", selection: $startDate, displayedComponents: .hourAndMinute)
+                        DatePicker("Bitiş", selection: $endDate, displayedComponents: .hourAndMinute)
+                    }
+
+                    Section("Günler") {
+                        HStack(spacing: 6) {
+                            ForEach(FocusSchedule.weekdayLabels, id: \.0) { dayNum, label in
+                                let active = selectedDays.contains(dayNum)
+                                Button {
+                                    if active { selectedDays.remove(dayNum) } else { selectedDays.insert(dayNum) }
+                                } label: {
+                                    Text(label)
+                                        .font(.caption.weight(.bold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 9)
+                                        .background(active ? brandBlue : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 9))
+                                        .foregroundStyle(active ? .white : .primary)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
+                        .padding(.vertical, 4)
                     }
-                } header: {
-                    Text("Hızlı Şablon / Simülatör Listesi")
-                } footer: {
-                    Text("Fiziksel iPhone'da Apple Ekran Süresi seçicisi doğrudan yüklü uygulamalarını kilitler.")
                 }
             }
-            .navigationTitle(mode.name)
+            .navigationTitle("\(mode.name) Programı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Bitti") { dismiss() }
-                        .fontWeight(.semibold)
+                    Button("Kaydet") {
+                        let s = Calendar.current.dateComponents([.hour, .minute], from: startDate)
+                        let e = Calendar.current.dateComponents([.hour, .minute], from: endDate)
+                        store.updateSchedule(
+                            for: mode.id,
+                            schedule: FocusSchedule(
+                                isEnabled: enabled,
+                                startHour: s.hour ?? 22,
+                                startMinute: s.minute ?? 30,
+                                endHour: e.hour ?? 7,
+                                endMinute: e.minute ?? 30,
+                                weekdays: Array(selectedDays).sorted()
+                            )
+                        )
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
                 }
             }
             .onAppear {
-                selectedPreviewApps = Set(mode.previewAppNames)
-                if let sched = mode.schedule {
-                    scheduleEnabled = sched.isEnabled
-                    var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
-                    comps.hour = sched.startHour
-                    comps.minute = sched.startMinute
-                    scheduleDate = Calendar.current.date(from: comps) ?? Date()
-                }
-                #if canImport(FamilyControls)
-                nativeSelection = store.screenTimeManager.selection(for: mode.id)
-                #endif
+                let sched = mode.schedule ?? FocusSchedule()
+                enabled = sched.isEnabled
+                selectedDays = Set(sched.weekdays)
+                startDate = makeDate(h: sched.startHour, m: sched.startMinute)
+                endDate = makeDate(h: sched.endHour, m: sched.endMinute)
             }
         }
     }
 
-    private func saveSchedule() {
-        let comps = Calendar.current.dateComponents([.hour, .minute], from: scheduleDate)
-        store.updateSchedule(
-            for: mode.id,
-            schedule: FocusSchedule(
-                isEnabled: scheduleEnabled,
-                startHour: comps.hour ?? 22,
-                startMinute: comps.minute ?? 0
-            )
-        )
+    private func makeDate(h: Int, m: Int) -> Date {
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        comps.hour = h
+        comps.minute = m
+        return Calendar.current.date(from: comps) ?? Date()
     }
 }
 

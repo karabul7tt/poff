@@ -8,6 +8,14 @@ struct poffApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .onOpenURL { url in
+                    store.handleIncomingURL(url)
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL {
+                        store.handleIncomingURL(url)
+                    }
+                }
         }
     }
 }

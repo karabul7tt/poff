@@ -95,7 +95,7 @@ final class ScreenTimeManager: ObservableObject {
     }
     #endif
 
-    func applyShield(for modeID: UUID) {
+    func applyShield(for modeID: UUID, strictMode: Bool = true) {
         #if !targetEnvironment(simulator) && canImport(FamilyControls) && canImport(ManagedSettings)
         let sel = selection(for: modeID)
         managedStore.shield.applications = sel.applicationTokens.isEmpty ? nil : sel.applicationTokens
@@ -103,7 +103,7 @@ final class ScreenTimeManager: ObservableObject {
             ? nil
             : ShieldSettings.ActivityCategoryPolicy.specific(sel.categoryTokens)
         managedStore.shield.webDomains = sel.webDomainTokens.isEmpty ? nil : sel.webDomainTokens
-        managedStore.application.denyAppRemoval = true
+        managedStore.application.denyAppRemoval = strictMode
         #endif
     }
 

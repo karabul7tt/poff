@@ -11,6 +11,7 @@ final class PoffStore: ObservableObject {
     @Published var pairedPoff: PairedPoff?
     @Published var selectedColorway: PoffColorway
     @Published var theme: PoffTheme
+    @Published var strictModeEnabled: Bool
     @Published var emergencyUnlocksRemaining: Int
     @Published var hasCompletedOnboarding: Bool
     @Published var toastMessage: String?
@@ -30,6 +31,7 @@ final class PoffStore: ObservableObject {
         static let pairedPoff = "poff.pairedPoff"
         static let colorway = "poff.colorway"
         static let theme = "poff.theme"
+        static let strictMode = "poff.strictMode"
         static let emergencyUnlocks = "poff.emergencyUnlocks"
         static let onboarding = "poff.hasCompletedOnboarding"
     }
@@ -52,6 +54,7 @@ final class PoffStore: ObservableObject {
         self.sessions = Self.decode([FocusSession].self, forKey: Keys.sessions) ?? Self.sampleHistory()
         self.pairedPoff = Self.decode(PairedPoff.self, forKey: Keys.pairedPoff)
         self.hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
+        self.strictModeEnabled = defaults.object(forKey: Keys.strictMode) == nil ? true : defaults.bool(forKey: Keys.strictMode)
 
         if let rawColor = defaults.string(forKey: Keys.colorway),
            let color = PoffColorway(rawValue: rawColor) {
@@ -144,7 +147,27 @@ final class PoffStore: ObservableObject {
         }
     }
 
-    // MARK: - Actions
+    // MARK: - Instant Tap & Background NFC Universal Link
+
+    /// Arka plan NFC (iPhone ana ekranında doğrudan poff'a yaklaştırınca) gelen URL'yi işler
+    /// ve hiçbir ekstra butona basmadan anında kilitler veya kilidi açar.
+    func handleIncomingURL(_ url: URL) {
+        guard let payload = PoffCrypto.verifyPayload(url.absoluteString) else { return }
+        handleVerifiedNFCTap(payload)
+    }
+
+    /// Ortadaki fiziksel poff bloğuna dokunulduğunda çalışır:
+    /// Gerçek iPhone'da NFC tarar, Simülatörde anında moda geçer.
+    func handleDirectBlockTap() {
+        let impact = UIImpactFeedbackGenerator(style: .medium)
+        impact.impactOccurred()
+
+        if nfcManager.isHardwareSupported {
+            triggerNFCToggle()
+        } else {
+            simulateTapToggle()
+        }
+    }
 
     func completeOnboarding() {
         hasCompletedOnboarding = true
@@ -156,10 +179,19 @@ final class PoffStore: ObservableObject {
         persist()
     }
 
+    func setStrictMode(_ enabled: Bool) {
+        guard !isLocked else {
+            showToast("Kilit aktifken Katı Mod kapatılamaz.")
+            return
+        }
+        strictModeEnabled = enabled
+        persist()
+    }
+
     func triggerNFCToggle() {
         let prompt = isLocked
-            ? "Kilidi açmak için iPhone'unu poff'a dokundur"
-            : "\(activeMode.name) için iPhone'unu poff'a dokundur"
+            ? "Kilidi açmak için iPhone'unu poff'a yaklaştır"
+            : "\(activeMode.name) için iPhone'unu poff'a yaklaştır"
 
         nfcManager.startReadScan(alertMessage: prompt) { [weak self] payload in
             self?.handleVerifiedNFCTap(payload)
@@ -192,7 +224,7 @@ final class PoffStore: ObservableObject {
 
     func lock() {
         guard !isLocked else { return }
-        screenTimeManager.applyShield(for: activeMode.id)
+        screenTimeManager.applyShield(for: activeMode.id, strictMode: strictModeEnabled)
         isLocked = true
         activeSessionStart = Date()
         persist()
@@ -276,12 +308,14 @@ final class PoffStore: ObservableObject {
     func addMode(name: String, symbolName: String, description: String, previewApps: [String]) {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { return }
-        modes.append(FocusMode(
+        let created = FocusMode(
             name: cleanName,
             symbolName: symbolName,
             description: description.isEmpty ? "Özel odak modu" : description,
             previewAppNames: previewApps
-        ))
+        )
+        modes.append(created)
+        selectedModeID = created.id
         persist()
     }
 
@@ -309,7 +343,7 @@ final class PoffStore: ObservableObject {
     func showToast(_ message: String) {
         toastMessage = message
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.8))
+            try? await Task.sleep(for: .seconds(2.5))
             if self.toastMessage == message {
                 self.toastMessage = nil
             }
@@ -327,6 +361,7 @@ final class PoffStore: ObservableObject {
         defaults.set(selectedModeID.uuidString, forKey: Keys.selectedModeID)
         defaults.set(selectedColorway.rawValue, forKey: Keys.colorway)
         defaults.set(theme.rawValue, forKey: Keys.theme)
+        defaults.set(strictModeEnabled, forKey: Keys.strictMode)
         defaults.set(emergencyUnlocksRemaining, forKey: Keys.emergencyUnlocks)
         defaults.set(hasCompletedOnboarding, forKey: Keys.onboarding)
         Self.encode(modes, forKey: Keys.modes)

@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var store: PoffStore
     @State private var showColorSheet = false
+    @State private var showAppPicker = false
     @State private var showEmergencySheet = false
 
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
@@ -10,27 +11,28 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
+                VStack(spacing: 22) {
                     headerBar
-                    statusHero
-                    modeSelectorSection
-                    actionControls
+                    modePickerBar
+                    centerHardwareHero
+                    blockedAppsCard
+                    strictModeRow
                     if store.isLocked {
                         emergencyUnlockBar
                     }
-                    if store.screenTimeManager.authorizationState == .notDetermined {
-                        screenTimeBanner
-                    }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 36)
+                .padding(.top, 10)
+                .padding(.bottom, 32)
             }
             .background(Color(.systemBackground).ignoresSafeArea())
             .sheet(isPresented: $showColorSheet) {
                 ColorwayPickerSheet()
                     .presentationDetents([.height(380)])
                     .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showAppPicker) {
+                QuickAppPickerSheet(mode: store.activeMode)
             }
             .sheet(isPresented: $showEmergencySheet) {
                 EmergencyUnlockSheet()
@@ -40,17 +42,11 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Üst Bar (Logo + Renk)
     private var headerBar: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                PoffWordmarkView(fontSize: 25)
-                Text(store.pairedPoff?.serialNumber ?? "Cihaz Eşleşmedi")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
+            PoffWordmarkView(fontSize: 26)
             Spacer()
-
             Button {
                 showColorSheet = true
             } label: {
@@ -70,144 +66,200 @@ struct HomeView: View {
         }
     }
 
-    private var statusHero: some View {
-        VStack(spacing: 20) {
+    // MARK: - Brick Stili Tek Dokunuş Mod Çubuğu
+    private var modePickerBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(store.modes) { mode in
+                    let isSelected = mode.id == store.selectedModeID
+                    Button {
+                        store.selectMode(mode)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: mode.symbolName)
+                                .font(.caption.weight(.semibold))
+                            Text(mode.name)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .foregroundStyle(isSelected ? .white : .primary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                        .background(
+                            isSelected ? brandBlue : Color(.secondarySystemBackground),
+                            in: Capsule()
+                        )
+                    }
+                    .disabled(store.isLocked)
+                    .opacity(store.isLocked && !isSelected ? 0.40 : 1)
+                }
+            }
+        }
+    }
+
+    // MARK: - Merkez Doğrudan Dokunmalı poff Bloğu (Ekstra Buton Yok!)
+    private var centerHardwareHero: some View {
+        VStack(spacing: 18) {
             HStack(spacing: 7) {
                 Circle()
-                    .fill(store.isLocked ? brandBlue : Color.gray.opacity(0.5))
+                    .fill(store.isLocked ? brandBlue : Color.secondary.opacity(0.45))
                     .frame(width: 8, height: 8)
-                Text(store.isLocked ? "POFF AKTİF" : "SERBEST MOD")
+                Text(store.isLocked ? "\(store.activeMode.name.uppercased()) • KİLİTLİ" : "HAZIR")
                     .font(.caption.weight(.bold))
-                    .tracking(1.4)
+                    .tracking(1.3)
                     .foregroundStyle(store.isLocked ? brandBlue : .secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(Color(.secondarySystemBackground), in: Capsule())
 
-            PoffHardwareView(
-                colorway: store.selectedColorway,
-                isLocked: store.isLocked,
-                isScanning: store.nfcManager.isScanning,
-                size: 192
-            )
-            .padding(.vertical, 6)
-            .onTapGesture {
-                if store.nfcManager.isHardwareSupported {
-                    store.triggerNFCToggle()
-                } else {
-                    store.simulateTapToggle()
-                }
+            // Doğrudan dokun -> anında moda geç veya kilidi aç
+            Button {
+                store.handleDirectBlockTap()
+            } label: {
+                PoffHardwareView(
+                    colorway: store.selectedColorway,
+                    isLocked: store.isLocked,
+                    isScanning: store.nfcManager.isScanning,
+                    size: 204
+                )
             }
+            .buttonStyle(.plain)
+            .padding(.vertical, 4)
 
             if store.isLocked, let start = store.activeSessionStart {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let elapsed = max(0, context.date.timeIntervalSince(start))
-                    VStack(spacing: 5) {
+                    VStack(spacing: 4) {
                         Text(formatTimer(elapsed))
-                            .font(.system(size: 42, weight: .bold, design: .rounded))
+                            .font(.system(size: 40, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                        Text("\(store.activeMode.name) • Dikkat dağıtanlar kapalı")
-                            .font(.subheadline)
+                        Text("Açmak için bloğa tekrar dokun")
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
             } else {
-                VStack(spacing: 5) {
+                VStack(spacing: 4) {
                     Text(formatMinutes(store.todayFocusMinutes))
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Text("Bugün geri kazanılan odak süresi")
-                        .font(.subheadline)
+                    Text("Bugün kazanılan odak • Başlamak için bloğa dokun")
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+
+            if let err = store.nfcManager.lastErrorMessage {
+                Text(err)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
     }
 
-    private var modeSelectorSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("ODAK MODU")
-                    .font(.caption.weight(.bold))
-                    .tracking(1.1)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                let appCount = store.screenTimeManager.selectedCountSummary(
-                    for: store.activeMode.id,
-                    fallbackCount: store.activeMode.previewAppNames.count
-                )
-                Text("\(appCount) uygulama")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+    // MARK: - Ana Ekrandan Tek Tıkla Uygulama Seçimi (Brick Tarzı)
+    private var blockedAppsCard: some View {
+        let mode = store.activeMode
+        let apps = mode.previewAppNames
+        let count = store.screenTimeManager.selectedCountSummary(for: mode.id, fallbackCount: apps.count)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(store.modes) { mode in
-                        let selected = mode.id == store.selectedModeID
-                        Button {
-                            store.selectMode(mode)
-                        } label: {
-                            HStack(spacing: 7) {
-                                Image(systemName: mode.symbolName)
-                                    .font(.subheadline)
-                                Text(mode.name)
-                                    .font(.subheadline.weight(.semibold))
-                            }
-                            .foregroundStyle(selected ? .white : .primary)
-                            .padding(.horizontal, 15)
-                            .padding(.vertical, 10)
-                            .background(
-                                selected ? brandBlue : Color(.secondarySystemBackground),
-                                in: Capsule()
-                            )
+        return Button {
+            showAppPicker = true
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Kilitlenecek Uygulamalar")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.primary)
+                        Text("\(count) uygulama seçili")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Text(store.isLocked ? "Kilitli" : "Düzenle")
+                            .font(.caption.weight(.bold))
+                        if !store.isLocked {
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.bold))
                         }
-                        .disabled(store.isLocked)
-                        .opacity(store.isLocked && !selected ? 0.45 : 1)
+                    }
+                    .foregroundStyle(store.isLocked ? .secondary : brandBlue)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(
+                        (store.isLocked ? Color.secondary : brandBlue).opacity(0.12),
+                        in: Capsule()
+                    )
+                }
+
+                // Seçili uygulamaların mini rozetleri
+                if apps.isEmpty {
+                    Text("Engellenecek uygulamaları seçmek için dokun")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(apps, id: \.self) { appName in
+                                let item = AppPresetCategory.item(named: appName)
+                                HStack(spacing: 6) {
+                                    Image(systemName: item.symbol)
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(item.tint)
+                                    Text(item.name)
+                                        .font(.caption.weight(.medium))
+                                        .foregroundStyle(.primary)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color(.tertiarySystemBackground), in: Capsule())
+                            }
+                        }
                     }
                 }
             }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+        .buttonStyle(.plain)
+        .disabled(store.isLocked)
     }
 
-    private var actionControls: some View {
-        VStack(spacing: 10) {
-            Button {
-                if store.nfcManager.isHardwareSupported {
-                    store.triggerNFCToggle()
-                } else {
-                    store.simulateTapToggle()
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: store.isLocked ? "lock.open.fill" : "wave.3.right")
-                        .font(.headline)
-                    Text(store.isLocked ? "Kilidi Açmak İçin poff'a Dokundur" : "Kilitlemek İçin poff'a Dokundur")
-                        .font(.headline)
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 17)
-                .background(brandBlue, in: Capsule())
-            }
+    // MARK: - Brick Katı Mod (Strict Mode)
+    private var strictModeRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "shield.lefthalf.filled")
+                .font(.title3)
+                .foregroundStyle(store.strictModeEnabled ? brandBlue : .secondary)
+                .frame(width: 34)
 
-            if !store.nfcManager.isHardwareSupported {
-                Text("Simülatör modu: Butona veya bloğa dokunarak NFC temasını test edebilirsin.")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Katı Mod")
+                    .font(.subheadline.weight(.semibold))
+                Text("Kilitliyken uygulamayı silmeyi engeller")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             }
 
-            if let nfcErr = store.nfcManager.lastErrorMessage {
-                Text(nfcErr)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .multilineTextAlignment(.center)
-            }
+            Spacer()
+
+            Toggle("", isOn: Binding(
+                get: { store.strictModeEnabled },
+                set: { store.setStrictMode($0) }
+            ))
+            .labelsHidden()
+            .tint(brandBlue)
+            .disabled(store.isLocked)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var emergencyUnlockBar: some View {
@@ -221,36 +273,8 @@ struct HomeView: View {
                     .font(.caption.weight(.medium))
             }
             .foregroundStyle(.secondary)
-            .padding(.vertical, 6)
+            .padding(.vertical, 4)
         }
-    }
-
-    private var screenTimeBanner: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "hourglass")
-                    .foregroundStyle(brandBlue)
-                Text("Ekran Süresi İzni Gerekli")
-                    .font(.subheadline.weight(.semibold))
-            }
-            Text("poff'un seçtiğin uygulamaları sistem düzeyinde kilitleyebilmesi için Apple Ekran Süresi izni vermelisin.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Button {
-                Task { await store.screenTimeManager.requestAuthorization() }
-            } label: {
-                Text("İzin Ver")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(brandBlue, in: Capsule())
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func formatTimer(_ seconds: TimeInterval) -> String {

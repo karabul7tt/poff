@@ -21,6 +21,7 @@
 		A10000120000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* SettingsView.swift */; };
 		A10000130000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* Assets.xcassets */; };
 		A10000160000000000000001 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* OnboardingView.swift */; };
+		A10000170000000000000001 /* QuickAppPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* QuickAppPickerSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 		B10000140000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000150000000000000001 /* poff.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = poff.entitlements; sourceTree = "<group>"; };
 		B10000160000000000000001 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		B10000170000000000000001 /* QuickAppPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAppPickerSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000080000000000000001 /* PoffHardwareView.swift */,
+				B10000170000000000000001 /* QuickAppPickerSheet.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -211,6 +214,7 @@
 				A10000060000000000000001 /* ScreenTimeManager.swift in Sources */,
 				A10000070000000000000001 /* PoffStore.swift in Sources */,
 				A10000080000000000000001 /* PoffHardwareView.swift in Sources */,
+				A10000170000000000000001 /* QuickAppPickerSheet.swift in Sources */,
 				A10000160000000000000001 /* OnboardingView.swift in Sources */,
 				A10000090000000000000001 /* HomeView.swift in Sources */,
 				A10000100000000000000001 /* ModesView.swift in Sources */,
