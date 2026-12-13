@@ -38,12 +38,12 @@
       <nav class="nav-links">
         <a href="#urunler">Tasarım</a>
         <a href="#nasil-calisir">Nasıl Çalışır?</a>
-        <a href="#fiyatlar">İlk Parti</a>
+        <a href="#fiyatlar">Ön Sipariş</a>
         <a href="#sss">SSS</a>
       </nav>
 
       <button type="button" class="nav-cta-pill" onclick="openWaitlistModal('single')">
-        Haberdar Ol
+        Ön Sipariş
       </button>
     </header>
   </div>
@@ -59,7 +59,7 @@
             Açmak için yerinden kalkıp tekrar dokundurman gerekir.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-blue btn-lg" onclick="openWaitlistModal('single')">Bekleme Listesine Katıl</button>
+            <button type="button" class="btn btn-blue btn-lg" onclick="openWaitlistModal('single')">Ön Sipariş Ayırt</button>
             <a href="#nasil-calisir" class="btn btn-ghost btn-lg">Nasıl çalışır?</a>
           </div>
         </div>
@@ -201,19 +201,19 @@
       </div>
     </section>
 
-    <!-- İLK PARTİ / BEKLEME LİSTESİ -->
+    <!-- ÖN SİPARİŞ -->
     <section class="section section-soft" id="fiyatlar">
       <div class="container">
         <div class="center-head">
-          <h2 class="section-title">Çok Yakında</h2>
-          <p class="section-sub">Aylık abonelik yok. iPhone uygulaması ücretsiz. İlk parti açıldığında ilk haberdar olmak için rengini seç.</p>
+          <h2 class="section-title">Ön Sipariş</h2>
+          <p class="section-sub">Aylık abonelik yok. iPhone uygulaması ücretsiz. Şimdi ödeme alınmaz, ürün hazır olduğunda onay alıp gönderiyoruz.</p>
         </div>
 
         <div class="pricing-grid">
           <div class="price-card">
             <div class="price-head">
-              <h3>Tekli</h3>
-              <p>Masan veya buzdolabın için 1 adet</p>
+              <h3>1 Adet</h3>
+              <p>Masan veya buzdolabın için tekli seçim</p>
             </div>
             <div class="price-row">
               <span class="price-now">499 TL</span>
@@ -224,14 +224,14 @@
               <li>Sınırsız odak modu ve istatistik</li>
             </ul>
             <button type="button" class="btn btn-dark btn-block" onclick="openWaitlistModal('single')">
-              Haberdar Ol
+              1 Adet Ön Sipariş
             </button>
           </div>
 
           <div class="price-card featured">
             <span class="popular-pill">100 TL AVANTAJLI</span>
             <div class="price-head">
-              <h3>İkili</h3>
+              <h3>2 Adet</h3>
               <p>Kendine + arkadaşına veya ev + çalışma alanı</p>
             </div>
             <div class="price-row">
@@ -244,7 +244,7 @@
               <li>Ücretsiz iPhone uygulaması</li>
             </ul>
             <button type="button" class="btn btn-blue btn-block" onclick="openWaitlistModal('duo')">
-              Bekleme Listesine Katıl
+              2 Adet Ön Sipariş
             </button>
           </div>
         </div>
@@ -286,57 +286,96 @@
     </div>
   </footer>
 
-  <!-- BEKLEME LİSTESİ MODALI -->
+  <!-- CANLI ÖNİZLEMELİ ÖN SİPARİŞ MODALI -->
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" onclick="closeOrderModal()" aria-label="Kapat">×</button>
 
-      <div id="orderFormWrap">
-        <h3 id="modalTitle">Bekleme Listesi</h3>
-        <p class="modal-sub">İlk parti açıldığında ilk sana haber verelim.</p>
+      <div id="orderFormWrap" class="preorder-split">
+        <!-- SOL: Canlı Renk & Adet Ürün Önizlemesi -->
+        <div class="preorder-preview-pane">
+          <div class="preview-header-row">
+            <span class="preview-qty-badge" id="previewQtyBadge">1 Adet</span>
+            <span class="preview-price-tag" id="previewPriceTag">499 TL</span>
+          </div>
 
-        <form id="orderForm" onsubmit="submitOrder(event)">
-          <div class="field">
-            <label>Tercihin</label>
-            <div class="segmented">
-              <button type="button" class="seg-btn active" id="segSingle" onclick="setOrderPlan('single')">
-                Tekli — 499 TL
-              </button>
-              <button type="button" class="seg-btn" id="segDuo" onclick="setOrderPlan('duo')">
-                İkili — 899 TL
-              </button>
+          <div class="preview-photos" id="previewPhotos">
+            <div class="preview-photo-card" id="previewCard1">
+              <img id="previewImg1" src="assets/colors/black.jpg" alt="1. poff rengi" />
+              <span class="preview-photo-label" id="previewLabel1">Siyah</span>
+            </div>
+            <div class="preview-photo-card hidden" id="previewCard2">
+              <img id="previewImg2" src="assets/colors/white.jpg" alt="2. poff rengi" />
+              <span class="preview-photo-label" id="previewLabel2">Beyaz</span>
             </div>
           </div>
 
-          <div class="field">
-            <label for="color1Select">Renk</label>
-            <select id="color1Select" name="color1" required></select>
+          <div class="preview-summary-box">
+            <div class="preview-summary-title" id="previewSummaryTitle">1× poff — Siyah</div>
+            <div class="preview-summary-note">Şimdi ödeme alınmaz • Kargoya hazır olunca onay alınır</div>
           </div>
+        </div>
 
-          <div class="field hidden" id="color2Field">
-            <label for="color2Select">2. Renk</label>
-            <select id="color2Select" name="color2"></select>
-          </div>
+        <!-- SAĞ: Hızlı Ön Sipariş Formu (Üyelik Yok) -->
+        <div class="preorder-form-pane">
+          <h3 id="modalTitle">Ön Sipariş Ayırt</h3>
+          <p class="modal-sub">Üyelik gerekmez — 20 saniyede rengini ayırt.</p>
 
-          <div class="field">
-            <label for="customerName">Adın</label>
-            <input id="customerName" name="name" type="text" placeholder="Ad Soyad" required />
-          </div>
+          <form id="orderForm" onsubmit="submitOrder(event)">
+            <div class="field">
+              <label>Adet</label>
+              <div class="segmented">
+                <button type="button" class="seg-btn active" id="segSingle" onclick="setOrderPlan('single')">
+                  1 Adet — 499 TL
+                </button>
+                <button type="button" class="seg-btn" id="segDuo" onclick="setOrderPlan('duo')">
+                  2 Adet — 899 TL
+                </button>
+              </div>
+            </div>
 
-          <div class="field">
-            <label for="customerContact">E-posta veya Instagram</label>
-            <input id="customerContact" name="contact" type="text" placeholder="ornek@mail.com veya @kullaniciadi" required />
-          </div>
+            <div class="field">
+              <div class="color-field-head">
+                <label>1. Renk</label>
+                <span class="picked-color-text" id="pickedColor1Text">Siyah</span>
+              </div>
+              <div class="modal-swatches" id="modalSwatches1"></div>
+            </div>
 
-          <button type="submit" class="btn btn-blue btn-block btn-lg" id="submitBtn">
-            Listeye Katıl
-          </button>
-        </form>
+            <div class="field hidden" id="color2Field">
+              <div class="color-field-head">
+                <label>2. Renk</label>
+                <span class="picked-color-text" id="pickedColor2Text">Beyaz</span>
+              </div>
+              <div class="modal-swatches" id="modalSwatches2"></div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label for="customerName">Ad Soyad</label>
+                <input id="customerName" name="name" type="text" placeholder="Örn. Mehmet Kaya" required />
+              </div>
+              <div class="field">
+                <label for="customerCity">Şehir <span class="opt">(İsteğe bağlı)</span></label>
+                <input id="customerCity" name="city" type="text" placeholder="Örn. İstanbul" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="customerContact">E-posta veya Telefon</label>
+              <input id="customerContact" name="contact" type="text" placeholder="ornek@mail.com veya 05XX..." required />
+            </div>
+
+            <button type="submit" class="btn btn-blue btn-block btn-lg" id="submitBtn">
+              Ön Sipariş Ayırt
+            </button>
+          </form>
+        </div>
       </div>
 
       <div id="orderSuccessWrap" class="hidden success-box">
         <div class="success-icon">✓</div>
-        <h3>Listedesin!</h3>
+        <h3>Ön Siparişin Alındı!</h3>
         <p id="successSummary"></p>
         <button type="button" class="btn btn-dark btn-block" onclick="closeOrderModal()">Tamam</button>
       </div>
