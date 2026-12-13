@@ -10,25 +10,31 @@ struct HomeView: View {
     @State private var showNativeAppPicker = false
     @State private var showEmergencySheet = false
 
-    #if canImport(FamilyControls)
-    @State private var activeSelection = FamilyActivitySelection()
-    #endif
-
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+
+    #if canImport(FamilyControls)
+    /// Seçili moda doğrudan bağlı uygulama seçimi — mod değişince her mod kendi listesini korur.
+    private var currentModeSelectionBinding: Binding<FamilyActivitySelection> {
+        let modeID = store.selectedModeID
+        return Binding(
+            get: { store.screenTimeManager.selection(for: modeID) },
+            set: { newSelection in
+                store.screenTimeManager.setSelection(newSelection, for: modeID)
+            }
+        )
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
+                VStack(spacing: 22) {
                     headerBar
                     permissionStatusBanner
                     modePickerBar
                     centerHardwareHero
                     nativeBlockedAppsCard
                     strictModeRow
-                    if store.pairedPoff == nil {
-                        hardwareRequiredFooter
-                    }
                     if store.isLocked {
                         emergencyUnlockBar
                     }
@@ -40,10 +46,6 @@ struct HomeView: View {
             .background(Color(.systemBackground).ignoresSafeArea())
             .onAppear {
                 store.screenTimeManager.refreshAuthorizationStatus()
-                syncSelectionFromStore()
-            }
-            .onChange(of: store.selectedModeID) { _, _ in
-                syncSelectionFromStore()
             }
             .onChange(of: store.shouldPromptAppSelection) { _, shouldOpen in
                 if shouldOpen {
@@ -52,10 +54,7 @@ struct HomeView: View {
                 }
             }
             #if canImport(FamilyControls)
-            .familyActivityPicker(isPresented: $showNativeAppPicker, selection: $activeSelection)
-            .onChange(of: activeSelection) { _, newValue in
-                store.screenTimeManager.setSelection(newValue, for: store.selectedModeID)
-            }
+            .familyActivityPicker(isPresented: $showNativeAppPicker, selection: currentModeSelectionBinding)
             #endif
             .sheet(isPresented: $showColorSheet) {
                 ColorwayPickerSheet()
@@ -70,16 +69,10 @@ struct HomeView: View {
         }
     }
 
-    private func syncSelectionFromStore() {
-        #if canImport(FamilyControls)
-        activeSelection = store.screenTimeManager.selection(for: store.selectedModeID)
-        #endif
-    }
-
     private func openRealAppPicker() {
         guard !store.isLocked else { return }
         if store.screenTimeManager.isRunningOnSimulator {
-            store.showToast("Gerçek uygulama seçici sadece fiziksel iPhone'da açılır.")
+            store.showToast("Uygulama seçici gerçek iPhone'da açılır.")
             return
         }
         Task {
@@ -92,7 +85,6 @@ struct HomeView: View {
                 }
             }
             await MainActor.run {
-                syncSelectionFromStore()
                 showNativeAppPicker = true
             }
         }
@@ -122,25 +114,25 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Ekran Süresi İzin & Gerçek Kilit Durumu Bandı
+    // MARK: - Yalnızca Gerçek Cihazda İzin Eksikse Gösterilir
     @ViewBuilder
     private var permissionStatusBanner: some View {
-        switch store.screenTimeManager.authorizationState {
-        case .notDetermined, .denied:
+        if store.screenTimeManager.authorizationState == .notDetermined ||
+            store.screenTimeManager.authorizationState == .denied {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "lock.shield.fill")
                         .foregroundStyle(brandBlue)
-                    Text("Ekran Süresi Erişimi Gerekli")
+                    Text("Ekran Süresi İzni Gerekli")
                         .font(.subheadline.weight(.bold))
                 }
-                Text("Telefonundaki uygulamaları gerçekten kilitleyebilmek için Apple Ekran Süresi izni vermen gerekiyor.")
+                Text("Telefonundaki uygulamaları seçmek ve kilitlemek için Apple Ekran Süresi iznine ihtiyacımız var.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button {
                     Task { await store.screenTimeManager.requestAuthorization() }
                 } label: {
-                    Text("Erişim İzni Ver")
+                    Text("İzin Ver")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 16)
@@ -151,25 +143,10 @@ struct HomeView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(brandBlue.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-        case .simulatorUnsupported:
-            HStack(spacing: 10) {
-                Image(systemName: "iphone.gen3")
-                    .foregroundStyle(.orange)
-                Text("Simülatör önizlemesi: Gerçek uygulama seçimi ve sistem kilidi fiziksel iPhone'a yüklediğinde aktif olur.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-        case .approved:
-            EmptyView()
         }
     }
 
-    // MARK: - Mod Seçici
+    // MARK: - Mod Seçici (Üstten seçince o modun uygulamaları gelir)
     private var modePickerBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -199,40 +176,28 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Merkez Doğrudan Dokunmalı poff Bloğu
+    // MARK: - Merkez Pasif poff Bloğu (Üstüne basınca bir şey olmaz — sadece fiziksel cihaz tetikler)
     private var centerHardwareHero: some View {
         VStack(spacing: 16) {
             HStack(spacing: 7) {
                 Circle()
                     .fill(store.isLocked ? (store.screenTimeManager.isSystemShieldVerified ? Color.green : brandBlue) : Color.secondary.opacity(0.45))
                     .frame(width: 8, height: 8)
-                if store.isLocked {
-                    Text(store.screenTimeManager.isSystemShieldVerified ? "SİSTEM KİLİDİ AKTİF" : "\(store.activeMode.name.uppercased()) • KİLİTLİ")
-                        .font(.caption.weight(.bold))
-                        .tracking(1.2)
-                        .foregroundStyle(store.screenTimeManager.isSystemShieldVerified ? .green : brandBlue)
-                } else {
-                    Text("HAZIR")
-                        .font(.caption.weight(.bold))
-                        .tracking(1.3)
-                        .foregroundStyle(.secondary)
-                }
+                Text(store.isLocked ? "\(store.activeMode.name.uppercased()) • KİLİTLİ" : store.activeMode.name.uppercased())
+                    .font(.caption.weight(.bold))
+                    .tracking(1.2)
+                    .foregroundStyle(store.isLocked ? (store.screenTimeManager.isSystemShieldVerified ? .green : brandBlue) : .secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(Color(.secondarySystemBackground), in: Capsule())
 
-            Button {
-                Task { await store.handleDirectBlockTap() }
-            } label: {
-                PoffHardwareView(
-                    colorway: store.selectedColorway,
-                    isLocked: store.isLocked,
-                    isScanning: store.nfcManager.isScanning,
-                    size: 204
-                )
-            }
-            .buttonStyle(.plain)
+            PoffHardwareView(
+                colorway: store.selectedColorway,
+                isLocked: store.isLocked,
+                isScanning: store.nfcManager.isScanning,
+                size: 204
+            )
             .padding(.vertical, 4)
 
             if store.isLocked, let start = store.activeSessionStart {
@@ -240,11 +205,9 @@ struct HomeView: View {
                     let elapsed = max(0, context.date.timeIntervalSince(start))
                     VStack(spacing: 4) {
                         Text(formatTimer(elapsed))
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
+                            .font(.system(size: 42, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                        Text(store.screenTimeManager.isSystemShieldVerified
-                             ? "Açmak için iPhone'unu fiziksel poff'a dokundur"
-                             : "Açmak için fiziksel poff'a dokundur")
+                        Text("Odak süresi işliyor")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -254,10 +217,9 @@ struct HomeView: View {
                     Text(formatMinutes(store.todayFocusMinutes))
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Text("Kilitlemek için iPhone'unu fiziksel poff bloğuna dokundur")
+                    Text("Bugün kazanılan odak süresi")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 }
             }
         }
@@ -265,11 +227,11 @@ struct HomeView: View {
         .padding(.vertical, 6)
     }
 
-    // MARK: - Gerçek iPhone Uygulama Seçici Kartı (Sıfır Sabit Liste!)
+    // MARK: - Seçili Moda Özel Kilitlenecek Uygulamalar Kartı
     private var nativeBlockedAppsCard: some View {
-        let modeID = store.selectedModeID
-        let summary = store.screenTimeManager.selectionSummaryText(for: modeID)
-        let hasAny = store.screenTimeManager.hasSelection(for: modeID)
+        let mode = store.activeMode
+        let summary = store.screenTimeManager.selectionSummaryText(for: mode.id)
+        let hasAny = store.screenTimeManager.hasSelection(for: mode.id)
 
         return Button {
             openRealAppPicker()
@@ -277,7 +239,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Kilitlenecek Uygulamalar")
+                        Text("\(mode.name) • Uygulamalar")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.primary)
                         Text(summary)
@@ -286,10 +248,10 @@ struct HomeView: View {
                     }
                     Spacer()
                     HStack(spacing: 4) {
-                        Text(store.isLocked ? "Kilitli" : (hasAny ? "Değiştir" : "Seç"))
+                        Text(store.isLocked ? "Kilitli" : (hasAny ? "Düzenle" : "Ekle"))
                             .font(.caption.weight(.bold))
                         if !store.isLocked {
-                            Image(systemName: "chevron.right")
+                            Image(systemName: "plus")
                                 .font(.caption2.weight(.bold))
                         }
                     }
@@ -303,7 +265,7 @@ struct HomeView: View {
                 }
 
                 #if canImport(FamilyControls)
-                let sel = store.screenTimeManager.selection(for: modeID)
+                let sel = store.screenTimeManager.selection(for: mode.id)
                 if !sel.applicationTokens.isEmpty || !sel.categoryTokens.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -324,7 +286,7 @@ struct HomeView: View {
                         }
                     }
                 } else {
-                    Text("Telefonunda yüklü tüm uygulamalardan istediğini seçmek için dokun.")
+                    Text("Bu modda kilitlenecek uygulamaları telefonundan seçmek için dokun.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -366,29 +328,6 @@ struct HomeView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-
-    private var hardwareRequiredFooter: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "wave.3.right.circle.fill")
-                .font(.title3)
-                .foregroundStyle(brandBlue)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Fiziksel poff Cihazı Gerekli")
-                    .font(.caption.weight(.bold))
-                Text("Uygulama yalnızca orijinal poff NFC bloğuyla kilitlenir ve açılır.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if let url = URL(string: "https://poff.com.tr") {
-                Link("poff.com.tr", destination: url)
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(brandBlue)
-            }
-        }
-        .padding(14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var emergencyUnlockBar: some View {

@@ -87,7 +87,7 @@ struct StatsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(formatDuration(session.durationMinutes))
+                        Text(formatSessionDuration(session.durationSeconds))
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                     }
@@ -104,5 +104,11 @@ struct StatsView: View {
         let h = minutes / 60
         let m = minutes % 60
         return h > 0 ? "\(h)s \(m)dk" : "\(m) dk"
+    }
+
+    private func formatSessionDuration(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds)
+        if total < 60 { return "\(total) sn" }
+        return formatDuration(total / 60)
     }
 }

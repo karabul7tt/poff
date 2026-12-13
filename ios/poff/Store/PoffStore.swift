@@ -288,7 +288,7 @@ final class PoffStore: ObservableObject {
 
         if let start = activeSessionStart {
             let ended = Date()
-            if ended.timeIntervalSince(start) >= 15 {
+            if ended.timeIntervalSince(start) >= 1 {
                 let session = FocusSession(
                     id: UUID(),
                     modeName: activeMode.name,
@@ -362,11 +362,25 @@ final class PoffStore: ObservableObject {
     func updateSchedule(for modeID: UUID, schedule: FocusSchedule) {
         guard let idx = modes.firstIndex(where: { $0.id == modeID }) else { return }
         modes[idx].schedule = schedule
+        let updatedMode = modes[idx]
+        let strict = strictModeEnabled
         persist()
+
+        Task {
+            await NotificationManager.shared.syncSchedule(for: updatedMode, strictMode: strict)
+        }
+
+        if schedule.isEnabled {
+            let startText = String(format: "%02d:%02d", schedule.startHour, schedule.startMinute)
+            showToast("\(updatedMode.name) için \(startText) bildirimi ayarlandı")
+        } else {
+            showToast("\(updatedMode.name) programı kapatıldı")
+        }
     }
 
     func deleteMode(_ mode: FocusMode) {
         guard modes.count > 1, !isLocked else { return }
+        NotificationManager.shared.removeSchedule(for: mode.id)
         modes.removeAll { $0.id == mode.id }
         if selectedModeID == mode.id {
             selectedModeID = modes[0].id

@@ -11,11 +11,23 @@ struct ModesView: View {
     @State private var showNativePicker = false
     @State private var editingScheduleMode: FocusMode?
 
-    #if canImport(FamilyControls)
-    @State private var pickerSelection = FamilyActivitySelection()
-    #endif
-
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+
+    #if canImport(FamilyControls)
+    private var modePickerBinding: Binding<FamilyActivitySelection> {
+        Binding(
+            get: {
+                guard let id = pickingModeID else { return FamilyActivitySelection() }
+                return store.screenTimeManager.selection(for: id)
+            },
+            set: { newValue in
+                if let id = pickingModeID {
+                    store.screenTimeManager.setSelection(newValue, for: id)
+                }
+            }
+        )
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -108,12 +120,7 @@ struct ModesView: View {
                 }
             }
             #if canImport(FamilyControls)
-            .familyActivityPicker(isPresented: $showNativePicker, selection: $pickerSelection)
-            .onChange(of: pickerSelection) { _, newValue in
-                if let id = pickingModeID {
-                    store.screenTimeManager.setSelection(newValue, for: id)
-                }
-            }
+            .familyActivityPicker(isPresented: $showNativePicker, selection: modePickerBinding)
             #endif
             .sheet(isPresented: $showAddMode) {
                 AddModeSheet()
@@ -139,9 +146,6 @@ struct ModesView: View {
             }
             await MainActor.run {
                 pickingModeID = mode.id
-                #if canImport(FamilyControls)
-                pickerSelection = store.screenTimeManager.selection(for: mode.id)
-                #endif
                 showNativePicker = true
             }
         }
@@ -164,8 +168,10 @@ private struct ScheduleEditorSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Otomatik Programı Aç", isOn: $enabled)
+                    Toggle("Hatırlatma Programını Aç", isOn: $enabled)
                         .tint(brandBlue)
+                } footer: {
+                    Text("Saati geldiğinde iPhone'una \"\(mode.name) zamanı — telefonunu poff'la!\" bildirimi gönderilir.")
                 }
 
                 if enabled {
