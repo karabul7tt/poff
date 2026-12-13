@@ -14,6 +14,7 @@ final class PoffStore: ObservableObject {
     @Published var strictModeEnabled: Bool
     @Published var emergencyUnlocksRemaining: Int
     @Published var hasCompletedOnboarding: Bool
+    @Published var shouldPromptAppSelection: Bool = false
     @Published var toastMessage: String?
 
     let nfcManager = NFCManager()
@@ -51,7 +52,7 @@ final class PoffStore: ObservableObject {
 
         self.isLocked = defaults.bool(forKey: Keys.isLocked)
         self.activeSessionStart = defaults.object(forKey: Keys.activeSessionStart) as? Date
-        self.sessions = Self.decode([FocusSession].self, forKey: Keys.sessions) ?? Self.sampleHistory()
+        self.sessions = Self.decode([FocusSession].self, forKey: Keys.sessions) ?? []
         self.pairedPoff = Self.decode(PairedPoff.self, forKey: Keys.pairedPoff)
         self.hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
         self.strictModeEnabled = defaults.object(forKey: Keys.strictMode) == nil ? true : defaults.bool(forKey: Keys.strictMode)
@@ -85,6 +86,11 @@ final class PoffStore: ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+
+        // Uygulama yeniden açıldığında kilit aktifse sistem kilidini tekrar doğrula
+        if self.isLocked && !screenTimeManager.isRunningOnSimulator {
+            _ = screenTimeManager.applyShield(for: self.selectedModeID, strictMode: self.strictModeEnabled)
+        }
     }
 
     var activeMode: FocusMode {
@@ -149,18 +155,36 @@ final class PoffStore: ObservableObject {
 
     // MARK: - Instant Tap & Background NFC Universal Link
 
-    /// Arka plan NFC (iPhone ana ekranında doğrudan poff'a yaklaştırınca) gelen URL'yi işler
-    /// ve hiçbir ekstra butona basmadan anında kilitler veya kilidi açar.
     func handleIncomingURL(_ url: URL) {
         guard let payload = PoffCrypto.verifyPayload(url.absoluteString) else { return }
         handleVerifiedNFCTap(payload)
     }
 
-    /// Ortadaki fiziksel poff bloğuna dokunulduğunda çalışır:
-    /// Gerçek iPhone'da NFC tarar, Simülatörde anında moda geçer.
-    func handleDirectBlockTap() {
+    /// Ortadaki poff bloğuna dokunulduğunda çalışır:
+    /// Gerçek iPhone'da önce Ekran Süresi izni + seçili uygulama kontrolü yapar, ardından NFC ile kilitler/açar.
+    @MainActor
+    func handleDirectBlockTap() async {
         let impact = UIImpactFeedbackGenerator(style: .medium)
         impact.impactOccurred()
+
+        if !isLocked && !screenTimeManager.isRunningOnSimulator {
+            // 1) İzin yoksa önce Apple Ekran Süresi iznini iste
+            screenTimeManager.refreshAuthorizationStatus()
+            if !screenTimeManager.authorizationState.isAuthorized {
+                let ok = await screenTimeManager.requestAuthorization()
+                if !ok {
+                    showToast("Gerçek kilitleme için Apple Ekran Süresi izni vermelisin.")
+                    triggerHaptic(.error)
+                    return
+                }
+            }
+            // 2) Hiç uygulama seçilmediyse önce kullanıcının kendi telefonundan seçmesini aç
+            if !screenTimeManager.hasSelection(for: activeMode.id) {
+                shouldPromptAppSelection = true
+                showToast("Önce telefonundan kilitlenecek uygulamaları seç.")
+                return
+            }
+        }
 
         if nfcManager.isHardwareSupported {
             triggerNFCToggle()
@@ -224,12 +248,28 @@ final class PoffStore: ObservableObject {
 
     func lock() {
         guard !isLocked else { return }
-        screenTimeManager.applyShield(for: activeMode.id, strictMode: strictModeEnabled)
+
+        if !screenTimeManager.isRunningOnSimulator {
+            let verified = screenTimeManager.applyShield(for: activeMode.id, strictMode: strictModeEnabled)
+            guard verified else {
+                triggerHaptic(.error)
+                showToast(screenTimeManager.lastErrorMessage ?? "Sistem kilidi doğrulanamadı.")
+                if !screenTimeManager.hasSelection(for: activeMode.id) {
+                    shouldPromptAppSelection = true
+                }
+                return
+            }
+        }
+
         isLocked = true
         activeSessionStart = Date()
         persist()
         triggerHaptic(.success)
-        showToast("poff aktif — \(activeMode.name)")
+        showToast(
+            screenTimeManager.isRunningOnSimulator
+                ? "Simülatör modu: Gerçek kilitleme fiziksel iPhone'da uygulanır"
+                : "Sistem kilidi doğrulandı — \(activeMode.name) aktif"
+        )
     }
 
     func unlock(via method: UnlockMethod) {
@@ -263,7 +303,7 @@ final class PoffStore: ObservableObject {
         activeSessionStart = nil
         persist()
         triggerHaptic(.success)
-        showToast(method == .emergency ? "Acil kilit açıldı" : "Kilit açıldı")
+        showToast(method == .emergency ? "Acil kilit açıldı" : "Kilit kaldırıldı")
     }
 
     func pairPoff(serialNumber: String, nickname: String = "poff Cihazım") {
@@ -305,23 +345,16 @@ final class PoffStore: ObservableObject {
         persist()
     }
 
-    func addMode(name: String, symbolName: String, description: String, previewApps: [String]) {
+    func addMode(name: String, symbolName: String, description: String) {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { return }
         let created = FocusMode(
             name: cleanName,
             symbolName: symbolName,
-            description: description.isEmpty ? "Özel odak modu" : description,
-            previewAppNames: previewApps
+            description: description.isEmpty ? "Özel odak modu" : description
         )
         modes.append(created)
         selectedModeID = created.id
-        persist()
-    }
-
-    func updatePreviewApps(for modeID: UUID, apps: [String]) {
-        guard let idx = modes.firstIndex(where: { $0.id == modeID }) else { return }
-        modes[idx].previewAppNames = apps
         persist()
     }
 
@@ -343,7 +376,7 @@ final class PoffStore: ObservableObject {
     func showToast(_ message: String) {
         toastMessage = message
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await Task.sleep(for: .seconds(3.0))
             if self.toastMessage == message {
                 self.toastMessage = nil
             }
@@ -382,22 +415,5 @@ final class PoffStore: ObservableObject {
     private static func decode<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {
         guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(type, from: data)
-    }
-
-    private static func sampleHistory() -> [FocusSession] {
-        let now = Date()
-        let cal = Calendar.current
-        func make(daysAgo: Int, durationMin: Int, mode: String) -> FocusSession {
-            let end = cal.date(byAdding: .day, value: -daysAgo, to: now) ?? now
-            let start = end.addingTimeInterval(TimeInterval(-durationMin * 60))
-            return FocusSession(id: UUID(), modeName: mode, startedAt: start, endedAt: end, unlockedVia: .nfc)
-        }
-        return [
-            make(daysAgo: 0, durationMin: 95, mode: "Ders & Çalışma"),
-            make(daysAgo: 1, durationMin: 140, mode: "Ders & Çalışma"),
-            make(daysAgo: 1, durationMin: 420, mode: "Uyku Modu"),
-            make(daysAgo: 2, durationMin: 110, mode: "Sosyal Detoks"),
-            make(daysAgo: 3, durationMin: 185, mode: "Ders & Çalışma")
-        ]
     }
 }

@@ -1,10 +1,19 @@
 import SwiftUI
 
+#if canImport(FamilyControls)
+import FamilyControls
+#endif
+
 struct ModesView: View {
     @EnvironmentObject private var store: PoffStore
     @State private var showAddMode = false
-    @State private var editingAppsMode: FocusMode?
+    @State private var pickingModeID: UUID?
+    @State private var showNativePicker = false
     @State private var editingScheduleMode: FocusMode?
+
+    #if canImport(FamilyControls)
+    @State private var pickerSelection = FamilyActivitySelection()
+    #endif
 
     private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
 
@@ -34,7 +43,7 @@ struct ModesView: View {
                                                 .foregroundStyle(.white)
                                         }
                                     }
-                                    Text(mode.description)
+                                    Text(store.screenTimeManager.selectionSummaryText(for: mode.id))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
@@ -42,22 +51,18 @@ struct ModesView: View {
                                 Spacer()
                             }
 
-                            // İki hızlı aksiyon butonu: Uygulamalar + Zamanlama
                             HStack(spacing: 8) {
-                                let count = store.screenTimeManager.selectedCountSummary(
-                                    for: mode.id,
-                                    fallbackCount: mode.previewAppNames.count
-                                )
                                 Button {
-                                    editingAppsMode = mode
+                                    openNativePicker(for: mode)
                                 } label: {
-                                    Label("\(count) Uygulama", systemImage: "apps.iphone")
+                                    Label("Uygulamaları Seç", systemImage: "apps.iphone")
                                         .font(.caption.weight(.semibold))
                                         .padding(.horizontal, 11)
                                         .padding(.vertical, 7)
                                         .background(Color(.tertiarySystemBackground), in: Capsule())
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(store.isLocked)
 
                                 Button {
                                     editingScheduleMode = mode
@@ -87,7 +92,7 @@ struct ModesView: View {
                 } header: {
                     Text("Modların & Otomatik Programlar")
                 } footer: {
-                    Text("Her mod için farklı uygulama listesi ve otomatik başlangıç/bitiş saatleri belirleyebilirsin.")
+                    Text("Her mod için telefonundaki gerçek uygulamalardan kendi listeni seçebilirsin.")
                 }
             }
             .navigationTitle("Modlar")
@@ -102,16 +107,42 @@ struct ModesView: View {
                     .disabled(store.isLocked)
                 }
             }
+            #if canImport(FamilyControls)
+            .familyActivityPicker(isPresented: $showNativePicker, selection: $pickerSelection)
+            .onChange(of: pickerSelection) { _, newValue in
+                if let id = pickingModeID {
+                    store.screenTimeManager.setSelection(newValue, for: id)
+                }
+            }
+            #endif
             .sheet(isPresented: $showAddMode) {
                 AddModeSheet()
-            }
-            .sheet(item: $editingAppsMode) { mode in
-                QuickAppPickerSheet(mode: mode)
             }
             .sheet(item: $editingScheduleMode) { mode in
                 ScheduleEditorSheet(mode: mode)
                     .presentationDetents([.height(430)])
                     .presentationDragIndicator(.visible)
+            }
+        }
+    }
+
+    private func openNativePicker(for mode: FocusMode) {
+        if store.screenTimeManager.isRunningOnSimulator {
+            store.showToast("Gerçek uygulama seçici fiziksel iPhone'da açılır.")
+            return
+        }
+        Task {
+            store.screenTimeManager.refreshAuthorizationStatus()
+            if !store.screenTimeManager.authorizationState.isAuthorized {
+                let ok = await store.screenTimeManager.requestAuthorization()
+                if !ok { return }
+            }
+            await MainActor.run {
+                pickingModeID = mode.id
+                #if canImport(FamilyControls)
+                pickerSelection = store.screenTimeManager.selection(for: mode.id)
+                #endif
+                showNativePicker = true
             }
         }
     }
@@ -258,8 +289,7 @@ private struct AddModeSheet: View {
                         store.addMode(
                             name: name,
                             symbolName: symbol,
-                            description: description,
-                            previewApps: ["Instagram", "TikTok", "X"]
+                            description: description
                         )
                         dismiss()
                     }
