@@ -36,11 +36,16 @@ struct SettingsView: View {
                             Label("poff Cihazı Eşleştir (NFC)", systemImage: "wave.3.right")
                         }
 
-                        #if targetEnvironment(simulator)
+                        #if DEBUG && targetEnvironment(simulator)
                         Button {
                             store.pairPoff(serialNumber: "POFF-0001")
                         } label: {
-                            Label("Simülatör Demo poff Eşleştir", systemImage: "cpu")
+                            Label("Simülatör: Demo poff Eşleştir", systemImage: "cpu")
+                        }
+                        Button {
+                            store.simulateTapToggle()
+                        } label: {
+                            Label(store.isLocked ? "Simülatör: NFC Açma Simüle Et" : "Simülatör: NFC Kilit Simüle Et", systemImage: "wave.3.right")
                         }
                         #endif
                     }

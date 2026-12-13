@@ -26,6 +26,9 @@ struct HomeView: View {
                     centerHardwareHero
                     nativeBlockedAppsCard
                     strictModeRow
+                    if store.pairedPoff == nil {
+                        hardwareRequiredFooter
+                    }
                     if store.isLocked {
                         emergencyUnlockBar
                     }
@@ -240,8 +243,8 @@ struct HomeView: View {
                             .font(.system(size: 40, weight: .bold, design: .rounded))
                             .monospacedDigit()
                         Text(store.screenTimeManager.isSystemShieldVerified
-                             ? "Seçili uygulamalar iOS tarafından kilitlendi"
-                             : "Açmak için bloğa tekrar dokun")
+                             ? "Açmak için iPhone'unu fiziksel poff'a dokundur"
+                             : "Açmak için fiziksel poff'a dokundur")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -251,9 +254,10 @@ struct HomeView: View {
                     Text(formatMinutes(store.todayFocusMinutes))
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Text("Bugün kazanılan odak • Başlamak için bloğa dokun")
+                    Text("Kilitlemek için iPhone'unu fiziksel poff bloğuna dokundur")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
             }
         }
@@ -362,6 +366,29 @@ struct HomeView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var hardwareRequiredFooter: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "wave.3.right.circle.fill")
+                .font(.title3)
+                .foregroundStyle(brandBlue)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Fiziksel poff Cihazı Gerekli")
+                    .font(.caption.weight(.bold))
+                Text("Uygulama yalnızca orijinal poff NFC bloğuyla kilitlenir ve açılır.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let url = URL(string: "https://poff.com.tr") {
+                Link("poff.com.tr", destination: url)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(brandBlue)
+            }
+        }
+        .padding(14)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var emergencyUnlockBar: some View {

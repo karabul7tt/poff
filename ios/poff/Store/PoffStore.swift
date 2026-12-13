@@ -160,25 +160,29 @@ final class PoffStore: ObservableObject {
         handleVerifiedNFCTap(payload)
     }
 
-    /// Ortadaki poff bloğuna dokunulduğunda çalışır:
-    /// Gerçek iPhone'da önce Ekran Süresi izni + seçili uygulama kontrolü yapar, ardından NFC ile kilitler/açar.
+    /// Ortadaki poff bloğuna dokunulduğunda SADECE fiziksel NFC taraması başlatır.
+    /// Ekrandan yazılımsal kilitleme/açma yapmaz — gerçek imzalı poff çipine dokunmadan kilit değişmez.
     @MainActor
     func handleDirectBlockTap() async {
         let impact = UIImpactFeedbackGenerator(style: .medium)
         impact.impactOccurred()
 
-        if !isLocked && !screenTimeManager.isRunningOnSimulator {
-            // 1) İzin yoksa önce Apple Ekran Süresi iznini iste
+        if !nfcManager.isHardwareSupported {
+            showToast("Kilitleme ve açma yalnızca fiziksel poff cihazına NFC ile dokunarak çalışır.")
+            triggerHaptic(.warning)
+            return
+        }
+
+        if !isLocked {
             screenTimeManager.refreshAuthorizationStatus()
             if !screenTimeManager.authorizationState.isAuthorized {
                 let ok = await screenTimeManager.requestAuthorization()
                 if !ok {
-                    showToast("Gerçek kilitleme için Apple Ekran Süresi izni vermelisin.")
+                    showToast("Önce Apple Ekran Süresi izni vermelisin.")
                     triggerHaptic(.error)
                     return
                 }
             }
-            // 2) Hiç uygulama seçilmediyse önce kullanıcının kendi telefonundan seçmesini aç
             if !screenTimeManager.hasSelection(for: activeMode.id) {
                 shouldPromptAppSelection = true
                 showToast("Önce telefonundan kilitlenecek uygulamaları seç.")
@@ -186,11 +190,8 @@ final class PoffStore: ObservableObject {
             }
         }
 
-        if nfcManager.isHardwareSupported {
-            triggerNFCToggle()
-        } else {
-            simulateTapToggle()
-        }
+        // Her zaman fiziksel NFC okumasını aç — çipe değmeden kilitlenmez / açılmaz
+        triggerNFCToggle()
     }
 
     func completeOnboarding() {

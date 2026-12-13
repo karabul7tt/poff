@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.tr.com.poff.app"],
+        "components": [
+          {
+            "/": "/t/*",
+            "comment": "poff NFC tag universal link"
+          }
+        ]
+      }
+    ]
+  }
+}
