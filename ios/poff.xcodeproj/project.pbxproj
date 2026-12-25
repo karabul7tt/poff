@@ -366,6 +366,7 @@
 				CODE_SIGN_ENTITLEMENTS = poff/poff.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VR7K23PNPM;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = poff/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -391,6 +392,7 @@
 				CODE_SIGN_ENTITLEMENTS = poff/poff.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VR7K23PNPM;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = poff/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -416,6 +418,7 @@
 				CODE_SIGN_ENTITLEMENTS = PoffShieldConfiguration/PoffShieldConfiguration.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VR7K23PNPM;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PoffShieldConfiguration/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -443,6 +446,7 @@
 				CODE_SIGN_ENTITLEMENTS = PoffShieldConfiguration/PoffShieldConfiguration.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VR7K23PNPM;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PoffShieldConfiguration/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
