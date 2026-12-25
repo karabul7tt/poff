@@ -10,7 +10,7 @@ struct HomeView: View {
     @State private var showNativeAppPicker = false
     @State private var showEmergencySheet = false
 
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+    private var theme: PoffColorway { store.selectedColorway }
 
     #if canImport(FamilyControls)
     /// Seçili moda doğrudan bağlı uygulama seçimi — mod değişince her mod kendi listesini korur.
@@ -34,7 +34,6 @@ struct HomeView: View {
                     modePickerBar
                     centerHardwareHero
                     nativeBlockedAppsCard
-                    strictModeRow
                     if store.isLocked {
                         emergencyUnlockBar
                     }
@@ -43,7 +42,7 @@ struct HomeView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 32)
             }
-            .background(Color(.systemBackground).ignoresSafeArea())
+            .background(theme.canvasBackground.ignoresSafeArea())
             .onAppear {
                 store.screenTimeManager.refreshAuthorizationStatus()
             }
@@ -87,26 +86,27 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Üst Bar
+    // MARK: - Üst Bar (Brick sade üst başlık + sağda tam tema/renk seçici)
     private var headerBar: some View {
         HStack {
-            PoffWordmarkView(fontSize: 26)
+            PoffWordmarkView(fontSize: 26, accentColor: theme.accentColor)
             Spacer()
             Button {
                 showColorSheet = true
             } label: {
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(store.selectedColorway.bodyColor)
-                        .overlay(Circle().stroke(Color.primary.opacity(0.25), lineWidth: 1))
+                        .fill(theme.bodyColor)
+                        .overlay(Circle().stroke(Color.primary.opacity(0.28), lineWidth: 1))
                         .frame(width: 14, height: 14)
-                    Text(store.selectedColorway.displayName)
+                    Text(theme.displayName)
                         .font(.caption.weight(.semibold))
+                        .foregroundStyle(.primary)
                 }
-                .foregroundStyle(.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Color(.secondarySystemBackground), in: Capsule())
+                .background(theme.cardBackground, in: Capsule())
+                .overlay(Capsule().stroke(theme.cardBorder, lineWidth: 1))
             }
         }
     }
@@ -119,7 +119,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "lock.shield.fill")
-                        .foregroundStyle(brandBlue)
+                        .foregroundStyle(theme.accentColor)
                     Text("Ekran Süresi İzni Gerekli")
                         .font(.subheadline.weight(.bold))
                 }
@@ -131,19 +131,20 @@ struct HomeView: View {
                 } label: {
                     Text("İzin Ver")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(theme.accentForeground)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 9)
-                        .background(brandBlue, in: Capsule())
+                        .background(theme.accentColor, in: Capsule())
                 }
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(brandBlue.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
         }
     }
 
-    // MARK: - Mod Seçici (Üstten seçince o modun uygulamaları gelir)
+    // MARK: - Mod Seçici (Brick tarzı yatay mod çipleri)
     private var modePickerBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -158,12 +159,15 @@ struct HomeView: View {
                             Text(mode.name)
                                 .font(.subheadline.weight(.semibold))
                         }
-                        .foregroundStyle(isSelected ? .white : .primary)
+                        .foregroundStyle(isSelected ? theme.accentForeground : .primary)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 9)
                         .background(
-                            isSelected ? brandBlue : Color(.secondarySystemBackground),
+                            isSelected ? theme.accentColor : theme.cardBackground,
                             in: Capsule()
+                        )
+                        .overlay(
+                            Capsule().stroke(isSelected ? Color.clear : theme.cardBorder, lineWidth: 1)
                         )
                     }
                     .disabled(store.isLocked)
@@ -173,36 +177,37 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Merkez Pasif poff Bloğu (Üstüne basınca bir şey olmaz — sadece fiziksel cihaz tetikler)
+    // MARK: - Merkez Pasif poff Bloğu (Brick minimalist odak alanı)
     private var centerHardwareHero: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             HStack(spacing: 7) {
                 Circle()
-                    .fill(store.isLocked ? (store.screenTimeManager.isSystemShieldVerified ? Color.green : brandBlue) : Color.secondary.opacity(0.45))
+                    .fill(store.isLocked ? theme.accentColor : Color.secondary.opacity(0.45))
                     .frame(width: 8, height: 8)
                 Text(store.isLocked ? "\(store.activeMode.name.uppercased()) • KİLİTLİ" : store.activeMode.name.uppercased())
                     .font(.caption.weight(.bold))
                     .tracking(1.2)
-                    .foregroundStyle(store.isLocked ? (store.screenTimeManager.isSystemShieldVerified ? .green : brandBlue) : .secondary)
+                    .foregroundStyle(store.isLocked ? theme.accentColor : .secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .background(Color(.secondarySystemBackground), in: Capsule())
+            .background(theme.cardBackground, in: Capsule())
+            .overlay(Capsule().stroke(theme.cardBorder, lineWidth: 1))
 
             PoffHardwareView(
-                colorway: store.selectedColorway,
+                colorway: theme,
                 isLocked: store.isLocked,
                 isScanning: store.nfcManager.isScanning,
-                size: 204
+                size: 206
             )
-            .padding(.vertical, 4)
+            .padding(.vertical, -8)
 
             if store.isLocked, let start = store.activeSessionStart {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let elapsed = max(0, context.date.timeIntervalSince(start))
                     VStack(spacing: 4) {
                         Text(formatTimer(elapsed))
-                            .font(.system(size: 42, weight: .bold, design: .rounded))
+                            .font(.system(size: 44, weight: .bold, design: .rounded))
                             .monospacedDigit()
                         Text("Odak süresi işliyor")
                             .font(.caption)
@@ -212,7 +217,7 @@ struct HomeView: View {
             } else {
                 VStack(spacing: 4) {
                     Text(formatMinutes(store.todayFocusMinutes))
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
                         .monospacedDigit()
                     Text("Bugün kazanılan odak süresi")
                         .font(.caption)
@@ -224,7 +229,7 @@ struct HomeView: View {
         .padding(.vertical, 6)
     }
 
-    // MARK: - Seçili Moda Özel Kilitlenecek Uygulamalar Kartı
+    // MARK: - Seçili Moda Özel Kilitlenecek Uygulamalar (Brick tarzı net ikon satırı — kesilen yazı yok)
     private var nativeBlockedAppsCard: some View {
         let mode = store.activeMode
         let summary = store.screenTimeManager.selectionSummaryText(for: mode.id)
@@ -233,7 +238,7 @@ struct HomeView: View {
         return Button {
             openRealAppPicker()
         } label: {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(mode.name) • Uygulamalar")
@@ -241,7 +246,7 @@ struct HomeView: View {
                             .foregroundStyle(.primary)
                         Text(summary)
                             .font(.caption)
-                            .foregroundStyle(hasAny ? .secondary : brandBlue)
+                            .foregroundStyle(hasAny ? .secondary : theme.accentColor)
                     }
                     Spacer()
                     HStack(spacing: 4) {
@@ -252,35 +257,40 @@ struct HomeView: View {
                                 .font(.caption2.weight(.bold))
                         }
                     }
-                    .foregroundStyle(store.isLocked ? .secondary : brandBlue)
+                    .foregroundStyle(store.isLocked ? .secondary : theme.accentColor)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(
-                        (store.isLocked ? Color.secondary : brandBlue).opacity(0.12),
+                        (store.isLocked ? Color.secondary : theme.accentColor).opacity(0.14),
                         in: Capsule()
                     )
                 }
 
                 #if canImport(FamilyControls)
                 let sel = store.screenTimeManager.selection(for: mode.id)
-                if !sel.applicationTokens.isEmpty || !sel.categoryTokens.isEmpty {
+                let appTokens = Array(sel.applicationTokens)
+                let catTokens = Array(sel.categoryTokens)
+                if !appTokens.isEmpty || !catTokens.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(Array(sel.categoryTokens), id: \.self) { token in
+                        HStack(spacing: 10) {
+                            ForEach(catTokens, id: \.self) { token in
                                 Label(token)
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Color(.tertiarySystemBackground), in: Capsule())
+                                    .labelStyle(.iconOnly)
+                                    .scaleEffect(1.30)
+                                    .frame(width: 46, height: 46)
+                                    .background(theme.chipBackground, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
                             }
-                            ForEach(Array(sel.applicationTokens), id: \.self) { token in
+                            ForEach(appTokens, id: \.self) { token in
                                 Label(token)
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Color(.tertiarySystemBackground), in: Capsule())
+                                    .labelStyle(.iconOnly)
+                                    .scaleEffect(1.35)
+                                    .frame(width: 46, height: 46)
+                                    .background(theme.chipBackground, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
                             }
                         }
+                        .padding(.vertical, 2)
                     }
                 } else {
                     Text("Bu modda kilitlenecek uygulamaları telefonundan seçmek için dokun.")
@@ -291,40 +301,11 @@ struct HomeView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(store.isLocked)
-    }
-
-    private var strictModeRow: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "shield.lefthalf.filled")
-                .font(.title3)
-                .foregroundStyle(store.strictModeEnabled ? brandBlue : .secondary)
-                .frame(width: 34)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Katı Mod")
-                    .font(.subheadline.weight(.semibold))
-                Text("Kilitliyken uygulamayı silmeyi engeller")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            Toggle("", isOn: Binding(
-                get: { store.strictModeEnabled },
-                set: { store.setStrictMode($0) }
-            ))
-            .labelsHidden()
-            .tint(brandBlue)
-            .disabled(store.isLocked)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var emergencyUnlockBar: some View {
@@ -359,30 +340,45 @@ private struct ColorwayPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("poff Rengini Seç")
-                .font(.headline)
-                .padding(.top, 18)
+        VStack(spacing: 18) {
+            VStack(spacing: 4) {
+                Text("poff Rengi & Teması")
+                    .font(.headline)
+                Text("Seçtiğin renk tüm uygulamanın temasını belirler")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.top, 18)
 
             LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(PoffColorway.allCases) { color in
                     let isSelected = store.selectedColorway == color
                     Button {
-                        store.selectColorway(color)
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            store.selectColorway(color)
+                        }
                     } label: {
                         VStack(spacing: 8) {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(color.bodyColor)
-                                .frame(width: 56, height: 56)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(
-                                            isSelected ? Color(red: 0.145, green: 0.388, blue: 0.922) : color.edgeColor,
-                                            lineWidth: isSelected ? 3 : 1.2
-                                        )
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    .fill(color.bodyColor)
+                                    .frame(width: 58, height: 58)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                            .stroke(
+                                                isSelected ? color.accentColor : color.edgeColor,
+                                                lineWidth: isSelected ? 3 : 1.2
+                                            )
+                                    }
+                                if isSelected {
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(color.isLightSurface ? .black : .white)
                                 }
+                            }
                             Text(color.displayName)
                                 .font(.caption.weight(isSelected ? .bold : .regular))
                                 .foregroundStyle(isSelected ? .primary : .secondary)
@@ -394,13 +390,14 @@ private struct ColorwayPickerSheet: View {
 
             Button("Tamam") { dismiss() }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.accentForeground)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Color(red: 0.145, green: 0.388, blue: 0.922), in: Capsule())
+                .background(theme.accentColor, in: Capsule())
                 .padding(.horizontal, 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.canvasBackground.ignoresSafeArea())
     }
 }
 
@@ -411,6 +408,8 @@ private struct EmergencyUnlockSheet: View {
     @State private var holdProgress: CGFloat = 0
     @State private var isHolding = false
     @State private var holdTask: Task<Void, Never>?
+
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -430,7 +429,7 @@ private struct EmergencyUnlockSheet: View {
 
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(theme.cardBackground)
                     .frame(height: 54)
 
                 GeometryReader { geo in
@@ -459,6 +458,7 @@ private struct EmergencyUnlockSheet: View {
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.canvasBackground.ignoresSafeArea())
     }
 
     private func startHold() {

@@ -3,7 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var store: PoffStore
     @Environment(\.scenePhase) private var scenePhase
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -25,25 +26,26 @@ struct ContentView: View {
 
                 SettingsView()
                     .tabItem {
-                        Label("Cihaz", systemImage: "wave.3.right")
+                        Label("Ayarlar", systemImage: "gearshape.fill")
                     }
             }
-            .tint(brandBlue)
+            .tint(theme.accentColor)
 
             if let toast = store.toastMessage {
                 Text(toast)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.accentForeground)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Color.black.opacity(0.88), in: Capsule())
+                    .background(theme.accentColor, in: Capsule())
                     .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
                     .padding(.top, 12)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: store.toastMessage)
-        .preferredColorScheme(store.theme.colorScheme)
+        .animation(.easeInOut(duration: 0.28), value: store.selectedColorway)
+        .preferredColorScheme(theme.preferredColorScheme)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await store.refreshPermissionsStatus() }
@@ -54,7 +56,7 @@ struct ContentView: View {
             set: { if !$0 { store.completeOnboarding() } }
         )) {
             OnboardingView()
-                .preferredColorScheme(store.theme.colorScheme)
+                .preferredColorScheme(theme.preferredColorScheme)
         }
     }
 }

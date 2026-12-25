@@ -11,7 +11,7 @@ struct ModesView: View {
     @State private var showNativePicker = false
     @State private var editingScheduleMode: FocusMode?
 
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+    private var theme: PoffColorway { store.selectedColorway }
 
     #if canImport(FamilyControls)
     private var modePickerBinding: Binding<FamilyActivitySelection> {
@@ -38,9 +38,9 @@ struct ModesView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: mode.symbolName)
                                     .font(.title3)
-                                    .foregroundStyle(brandBlue)
+                                    .foregroundStyle(theme.accentColor)
                                     .frame(width: 40, height: 40)
-                                    .background(brandBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .background(theme.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
@@ -51,8 +51,8 @@ struct ModesView: View {
                                                 .font(.system(size: 10, weight: .bold))
                                                 .padding(.horizontal, 7)
                                                 .padding(.vertical, 2)
-                                                .background(brandBlue, in: Capsule())
-                                                .foregroundStyle(.white)
+                                                .background(theme.accentColor, in: Capsule())
+                                                .foregroundStyle(theme.accentForeground)
                                         }
                                     }
                                     Text(store.screenTimeManager.selectionSummaryText(for: mode.id))
@@ -71,7 +71,7 @@ struct ModesView: View {
                                         .font(.caption.weight(.semibold))
                                         .padding(.horizontal, 11)
                                         .padding(.vertical, 7)
-                                        .background(Color(.tertiarySystemBackground), in: Capsule())
+                                        .background(theme.chipBackground, in: Capsule())
                                 }
                                 .buttonStyle(.plain)
                                 .disabled(store.isLocked)
@@ -84,10 +84,10 @@ struct ModesView: View {
                                         : "Program Ekle"
                                     Label(schedLabel, systemImage: "clock")
                                         .font(.caption.weight(.semibold))
-                                        .foregroundStyle(mode.schedule?.isEnabled == true ? brandBlue : .primary)
+                                        .foregroundStyle(mode.schedule?.isEnabled == true ? theme.accentColor : .primary)
                                         .padding(.horizontal, 11)
                                         .padding(.vertical, 7)
-                                        .background(Color(.tertiarySystemBackground), in: Capsule())
+                                        .background(theme.chipBackground, in: Capsule())
                                 }
                                 .buttonStyle(.plain)
 
@@ -106,7 +106,10 @@ struct ModesView: View {
                 } footer: {
                     Text("Her mod için telefonundaki gerçek uygulamalardan kendi listeni seçebilirsin.")
                 }
+                .listRowBackground(theme.cardBackground)
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("Modlar")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -139,11 +142,8 @@ struct ModesView: View {
             return
         }
         Task {
-            store.screenTimeManager.refreshAuthorizationStatus()
-            if !store.screenTimeManager.authorizationState.isAuthorized {
-                let ok = await store.screenTimeManager.requestAuthorization()
-                if !ok { return }
-            }
+            let granted = await store.screenTimeManager.requestAuthorizationIfNeeded()
+            if !granted { return }
             await MainActor.run {
                 pickingModeID = mode.id
                 showNativePicker = true
@@ -162,23 +162,25 @@ private struct ScheduleEditorSheet: View {
     @State private var endDate = Date()
     @State private var selectedDays: Set<Int> = [1, 2, 3, 4, 5]
 
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     Toggle("Hatırlatma Programını Aç", isOn: $enabled)
-                        .tint(brandBlue)
+                        .tint(theme.accentColor)
                 } footer: {
                     Text("Saati geldiğinde iPhone'una \"\(mode.name) zamanı — telefonunu poff'la!\" bildirimi gönderilir.")
                 }
+                .listRowBackground(theme.cardBackground)
 
                 if enabled {
                     Section("Saat Aralığı") {
                         DatePicker("Başlangıç", selection: $startDate, displayedComponents: .hourAndMinute)
                         DatePicker("Bitiş", selection: $endDate, displayedComponents: .hourAndMinute)
                     }
+                    .listRowBackground(theme.cardBackground)
 
                     Section("Günler") {
                         HStack(spacing: 6) {
@@ -191,16 +193,19 @@ private struct ScheduleEditorSheet: View {
                                         .font(.caption.weight(.bold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 9)
-                                        .background(active ? brandBlue : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 9))
-                                        .foregroundStyle(active ? .white : .primary)
+                                        .background(active ? theme.accentColor : theme.chipBackground, in: RoundedRectangle(cornerRadius: 9))
+                                        .foregroundStyle(active ? theme.accentForeground : .primary)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
                         .padding(.vertical, 4)
                     }
+                    .listRowBackground(theme.cardBackground)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("\(mode.name) Programı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -250,6 +255,8 @@ private struct AddModeSheet: View {
     @State private var description = ""
     @State private var symbol = "flame.fill"
 
+    private var theme: PoffColorway { store.selectedColorway }
+
     private let symbols = [
         "flame.fill", "book.fill", "laptopcomputer",
         "moon.stars.fill", "figure.run", "leaf.fill", "graduationcap.fill"
@@ -262,6 +269,7 @@ private struct AddModeSheet: View {
                     TextField("Mod adı (ör. YKS Kampı)", text: $name)
                     TextField("Kısa açıklama", text: $description)
                 }
+                .listRowBackground(theme.cardBackground)
 
                 Section("Simge") {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 12) {
@@ -273,17 +281,20 @@ private struct AddModeSheet: View {
                                     .font(.title3)
                                     .frame(width: 38, height: 38)
                                     .background(
-                                        symbol == sym ? Color(red: 0.145, green: 0.388, blue: 0.922) : Color(.secondarySystemBackground),
+                                        symbol == sym ? theme.accentColor : theme.chipBackground,
                                         in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     )
-                                    .foregroundStyle(symbol == sym ? .white : .primary)
+                                    .foregroundStyle(symbol == sym ? theme.accentForeground : .primary)
                             }
                             .buttonStyle(.plain)
                         }
                     }
                     .padding(.vertical, 6)
                 }
+                .listRowBackground(theme.cardBackground)
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("Yeni Odak Modu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -4,21 +4,21 @@ struct OnboardingView: View {
     @EnvironmentObject private var store: PoffStore
     @State private var isRequesting = false
 
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         VStack(spacing: 26) {
             Spacer()
 
             PoffHardwareView(
-                colorway: store.selectedColorway,
+                colorway: theme,
                 isLocked: false,
                 isScanning: false,
                 size: 146
             )
 
             VStack(spacing: 8) {
-                PoffWordmarkView(fontSize: 34)
+                PoffWordmarkView(fontSize: 34, accentColor: theme.accentColor)
                 Text("Dokun. Zamanını geri al.")
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -60,15 +60,15 @@ struct OnboardingView: View {
                     HStack(spacing: 8) {
                         if isRequesting {
                             ProgressView()
-                                .tint(.white)
+                                .tint(theme.accentForeground)
                         }
                         Text(isRequesting ? "İzinler İsteniyor..." : "İzinleri Ver ve Başla")
                             .font(.headline)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.accentForeground)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(brandBlue, in: Capsule())
+                    .background(theme.accentColor, in: Capsule())
                 }
                 .disabled(isRequesting)
 
@@ -79,15 +79,16 @@ struct OnboardingView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
+        .background(theme.canvasBackground.ignoresSafeArea())
     }
 
     private func permissionRow(icon: String, title: String, subtitle: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(brandBlue)
+                .foregroundStyle(theme.accentColor)
                 .frame(width: 32, height: 32)
-                .background(brandBlue.opacity(0.14), in: Circle())
+                .background(theme.accentColor.opacity(0.14), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))

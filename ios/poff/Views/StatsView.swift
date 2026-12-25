@@ -3,7 +3,7 @@ import Charts
 
 struct StatsView: View {
     @EnvironmentObject private var store: PoffStore
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922)
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         NavigationStack {
@@ -16,7 +16,7 @@ struct StatsView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
             }
-            .background(Color(.systemBackground).ignoresSafeArea())
+            .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("İstatistik")
         }
     }
@@ -41,7 +41,8 @@ struct StatsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
     }
 
     private var weeklyChartCard: some View {
@@ -54,7 +55,7 @@ struct StatsView: View {
                     x: .value("Gün", point.dayLabel),
                     y: .value("Dakika", point.minutes)
                 )
-                .foregroundStyle(brandBlue.gradient)
+                .foregroundStyle(theme.accentColor.gradient)
                 .cornerRadius(6)
             }
             .frame(height: 170)
@@ -63,7 +64,8 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
     }
 
     private var recentSessionsCard: some View {
@@ -97,7 +99,8 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
     }
 
     private func formatDuration(_ minutes: Int) -> String {

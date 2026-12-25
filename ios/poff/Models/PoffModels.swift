@@ -24,28 +24,109 @@ enum PoffColorway: String, CaseIterable, Codable, Identifiable {
 
     var bodyColor: Color {
         switch self {
-        case .black: return Color(red: 0.10, green: 0.105, blue: 0.12)
-        case .white: return Color(red: 0.95, green: 0.95, blue: 0.94)
-        case .red:   return Color(red: 0.79, green: 0.20, blue: 0.22)
-        case .pink:  return Color(red: 0.91, green: 0.58, blue: 0.69)
-        case .green: return Color(red: 0.18, green: 0.44, blue: 0.31)
-        case .navy:  return Color(red: 0.11, green: 0.18, blue: 0.31)
+        case .black: return Color(red: 0.11, green: 0.115, blue: 0.13)
+        case .white: return Color(red: 0.97, green: 0.97, blue: 0.96)
+        case .red:   return Color(red: 0.78, green: 0.18, blue: 0.21)
+        case .pink:  return Color(red: 0.92, green: 0.57, blue: 0.69)
+        case .green: return Color(red: 0.16, green: 0.44, blue: 0.30)
+        case .navy:  return Color(red: 0.11, green: 0.19, blue: 0.35)
         }
     }
 
     var edgeColor: Color {
         switch self {
-        case .black: return Color(red: 0.22, green: 0.23, blue: 0.26)
-        case .white: return Color(red: 0.82, green: 0.82, blue: 0.80)
-        case .red:   return Color(red: 0.62, green: 0.14, blue: 0.16)
-        case .pink:  return Color(red: 0.80, green: 0.45, blue: 0.58)
-        case .green: return Color(red: 0.13, green: 0.33, blue: 0.23)
-        case .navy:  return Color(red: 0.08, green: 0.13, blue: 0.23)
+        case .black: return Color(red: 0.24, green: 0.25, blue: 0.29)
+        case .white: return Color(red: 0.83, green: 0.84, blue: 0.86)
+        case .red:   return Color(red: 0.60, green: 0.12, blue: 0.15)
+        case .pink:  return Color(red: 0.80, green: 0.43, blue: 0.56)
+        case .green: return Color(red: 0.11, green: 0.32, blue: 0.21)
+        case .navy:  return Color(red: 0.08, green: 0.14, blue: 0.26)
         }
     }
 
     var isLightSurface: Bool {
         self == .white || self == .pink
+    }
+
+    // MARK: - Tam Uygulama Tema Paleti (Seçilen poff rengine göre tüm ekranlar değişir)
+
+    var preferredColorScheme: ColorScheme {
+        switch self {
+        case .white, .pink:
+            return .light
+        case .black, .red, .green, .navy:
+            return .dark
+        }
+    }
+
+    var canvasBackground: Color {
+        switch self {
+        case .black: return Color(red: 0.035, green: 0.038, blue: 0.045)
+        case .white: return Color(red: 0.955, green: 0.960, blue: 0.970)
+        case .red:   return Color(red: 0.095, green: 0.030, blue: 0.038)
+        case .pink:  return Color(red: 0.990, green: 0.945, blue: 0.962)
+        case .green: return Color(red: 0.028, green: 0.082, blue: 0.055)
+        case .navy:  return Color(red: 0.030, green: 0.058, blue: 0.122)
+        }
+    }
+
+    var cardBackground: Color {
+        switch self {
+        case .black: return Color(red: 0.085, green: 0.090, blue: 0.105)
+        case .white: return Color.white
+        case .red:   return Color(red: 0.155, green: 0.052, blue: 0.064)
+        case .pink:  return Color.white
+        case .green: return Color(red: 0.058, green: 0.140, blue: 0.098)
+        case .navy:  return Color(red: 0.062, green: 0.108, blue: 0.205)
+        }
+    }
+
+    var chipBackground: Color {
+        switch self {
+        case .black: return Color(red: 0.135, green: 0.145, blue: 0.170)
+        case .white: return Color(red: 0.925, green: 0.933, blue: 0.948)
+        case .red:   return Color(red: 0.225, green: 0.078, blue: 0.094)
+        case .pink:  return Color(red: 0.975, green: 0.892, blue: 0.925)
+        case .green: return Color(red: 0.095, green: 0.205, blue: 0.148)
+        case .navy:  return Color(red: 0.102, green: 0.168, blue: 0.305)
+        }
+    }
+
+    var cardBorder: Color {
+        switch self {
+        case .black: return Color.white.opacity(0.08)
+        case .white: return Color.black.opacity(0.07)
+        case .red:   return Color(red: 0.95, green: 0.32, blue: 0.36).opacity(0.20)
+        case .pink:  return Color(red: 0.85, green: 0.36, blue: 0.54).opacity(0.18)
+        case .green: return Color(red: 0.24, green: 0.78, blue: 0.48).opacity(0.20)
+        case .navy:  return Color(red: 0.32, green: 0.56, blue: 0.98).opacity(0.22)
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .black: return Color(red: 0.145, green: 0.388, blue: 0.922)
+        case .white: return Color(red: 0.100, green: 0.110, blue: 0.135)
+        case .red:   return Color(red: 0.890, green: 0.220, blue: 0.250)
+        case .pink:  return Color(red: 0.840, green: 0.325, blue: 0.515)
+        case .green: return Color(red: 0.165, green: 0.655, blue: 0.395)
+        case .navy:  return Color(red: 0.245, green: 0.515, blue: 0.980)
+        }
+    }
+
+    var accentForeground: Color {
+        .white
+    }
+
+    var auraColor: Color {
+        switch self {
+        case .black: return Color(red: 0.145, green: 0.388, blue: 0.922).opacity(0.16)
+        case .white: return Color.black.opacity(0.05)
+        case .red:   return Color(red: 0.890, green: 0.220, blue: 0.250).opacity(0.24)
+        case .pink:  return Color(red: 0.880, green: 0.420, blue: 0.600).opacity(0.20)
+        case .green: return Color(red: 0.165, green: 0.655, blue: 0.395).opacity(0.22)
+        case .navy:  return Color(red: 0.245, green: 0.515, blue: 0.980).opacity(0.24)
+        }
     }
 }
 

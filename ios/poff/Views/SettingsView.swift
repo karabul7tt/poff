@@ -4,9 +4,12 @@ struct SettingsView: View {
     @EnvironmentObject private var store: PoffStore
     @State private var showProvisioningSheet = false
 
+    private var theme: PoffColorway { store.selectedColorway }
+
     var body: some View {
         NavigationStack {
             List {
+                // MARK: - Fiziksel poff Cihazı
                 Section("Fiziksel poff Cihazı") {
                     if let paired = store.pairedPoff {
                         HStack {
@@ -34,6 +37,7 @@ struct SettingsView: View {
                             }
                         } label: {
                             Label("poff Cihazı Eşleştir (NFC)", systemImage: "wave.3.right")
+                                .foregroundStyle(theme.accentColor)
                         }
 
                         #if DEBUG && targetEnvironment(simulator)
@@ -50,19 +54,86 @@ struct SettingsView: View {
                         #endif
                     }
                 }
+                .listRowBackground(theme.cardBackground)
 
-                Section("Görünüm") {
-                    Picker("Tema", selection: Binding(
-                        get: { store.theme },
-                        set: { store.setTheme($0) }
+                // MARK: - Güvenlik & Kilit (Brick tarzı: Katı Mod + Acil Kilit Açma Ayarlar içinde)
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { store.strictModeEnabled },
+                        set: { store.setStrictMode($0) }
                     )) {
-                        ForEach(PoffTheme.allCases) { theme in
-                            Text(theme.label).tag(theme)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label("Katı Mod", systemImage: "shield.lefthalf.filled")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Kilitliyken uygulamayı silmeyi engeller")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .pickerStyle(.segmented)
-                }
+                    .tint(theme.accentColor)
+                    .disabled(store.isLocked)
 
+                    HStack {
+                        Label("Acil Kilit Açma Hakkı", systemImage: "exclamationmark.shield")
+                        Spacer()
+                        Text("\(store.emergencyUnlocksRemaining) / 5")
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Güvenlik & Kilit")
+                } footer: {
+                    Text("Katı Mod açıkken odak oturumu boyunca cihazından poff uygulamasını silerek kilidi aşamazsın.")
+                }
+                .listRowBackground(theme.cardBackground)
+
+                // MARK: - poff Rengi & Tam Tema Seçici
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(PoffColorway.allCases) { color in
+                                let isSelected = store.selectedColorway == color
+                                Button {
+                                    withAnimation(.easeInOut(duration: 0.25)) {
+                                        store.selectColorway(color)
+                                    }
+                                } label: {
+                                    VStack(spacing: 6) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                .fill(color.bodyColor)
+                                                .frame(width: 44, height: 44)
+                                                .overlay {
+                                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                        .stroke(
+                                                            isSelected ? color.accentColor : color.edgeColor,
+                                                            lineWidth: isSelected ? 2.8 : 1
+                                                        )
+                                                }
+                                            if isSelected {
+                                                Image(systemName: "checkmark")
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle(color.isLightSurface ? .black : .white)
+                                            }
+                                        }
+                                        Text(color.displayName)
+                                            .font(.caption2.weight(isSelected ? .bold : .regular))
+                                            .foregroundStyle(isSelected ? .primary : .secondary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                } header: {
+                    Text("poff Rengi & Uygulama Teması")
+                } footer: {
+                    Text("Seçtiğin poff rengi arka planı, butonları ve tüm uygulama temasını otomatik olarak uyarlar.")
+                }
+                .listRowBackground(theme.cardBackground)
+
+                // MARK: - Sistem İzinleri
                 Section("Sistem İzinleri") {
                     HStack {
                         Label("Ekran Süresi", systemImage: "hourglass")
@@ -76,6 +147,7 @@ struct SettingsView: View {
                         Button("Ekran Süresi İzni Ver") {
                             Task { _ = await store.screenTimeManager.requestAuthorizationIfNeeded() }
                         }
+                        .foregroundStyle(theme.accentColor)
                     }
 
                     HStack {
@@ -93,30 +165,29 @@ struct SettingsView: View {
                                 await MainActor.run { store.notificationsAuthorized = ok }
                             }
                         }
-                    }
-
-                    HStack {
-                        Label("Acil Kilit Açma Hakkı", systemImage: "exclamationmark.shield")
-                        Spacer()
-                        Text("\(store.emergencyUnlocksRemaining) / 5")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.accentColor)
                     }
                 }
+                .listRowBackground(theme.cardBackground)
 
+                // MARK: - Üretim Araçları
                 Section {
                     Button {
                         showProvisioningSheet = true
                     } label: {
                         Label("NFC Çip Kodlayıcı (Üretici Modu)", systemImage: "wrench.and.screwdriver.fill")
+                            .foregroundStyle(theme.accentColor)
                     }
                 } header: {
                     Text("Üretim Araçları")
                 } footer: {
-                    Text("Boş Anti-Metal NTAG215 çiplerine doğrudan iPhone'unla imzalı poff.com.tr/t/POFF-0001 kimliği yazabilirsin.")
+                    Text("Boş Anti-Metal NTAG213/215 çiplerine doğrudan iPhone'unla imzalı poff.com.tr/t/POFF-0001 kimliği yazabilirsin.")
                 }
+                .listRowBackground(theme.cardBackground)
             }
-            .navigationTitle("poff")
+            .scrollContentBackground(.hidden)
+            .background(theme.canvasBackground.ignoresSafeArea())
+            .navigationTitle("Ayarlar")
             .sheet(isPresented: $showProvisioningSheet) {
                 NFCProvisioningSheet()
             }
@@ -130,6 +201,8 @@ private struct NFCProvisioningSheet: View {
 
     @State private var serialNumber = "POFF-0001"
     @State private var writtenURI: String?
+
+    private var theme: PoffColorway { store.selectedColorway }
 
     var body: some View {
         NavigationStack {
@@ -152,6 +225,7 @@ private struct NFCProvisioningSheet: View {
                 } footer: {
                     Text("Uygulama yüklü olmayan bir iPhone bu çipe dokunursa doğrudan poff.com.tr açılır; poff uygulaması yüklüyse imzayı doğrulayıp kilidi çalıştırır.")
                 }
+                .listRowBackground(theme.cardBackground)
 
                 Section {
                     Button {
@@ -162,12 +236,14 @@ private struct NFCProvisioningSheet: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Label("Boş NTAG215 Çipine Yaz", systemImage: "wave.3.right.circle.fill")
+                            Label("Boş NFC Çipine Yaz", systemImage: "wave.3.right.circle.fill")
                                 .font(.headline)
+                                .foregroundStyle(theme.accentColor)
                             Spacer()
                         }
                     }
                 }
+                .listRowBackground(theme.cardBackground)
 
                 if let writtenURI {
                     Section("Son Başarılı Yazma") {
@@ -175,6 +251,7 @@ private struct NFCProvisioningSheet: View {
                             .font(.system(.caption, design: .monospaced))
                             .foregroundStyle(.green)
                     }
+                    .listRowBackground(theme.cardBackground)
                 }
 
                 if let err = store.nfcManager.lastErrorMessage {
@@ -183,8 +260,11 @@ private struct NFCProvisioningSheet: View {
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
+                    .listRowBackground(theme.cardBackground)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("Üretici Modu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
