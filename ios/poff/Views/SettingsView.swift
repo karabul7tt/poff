@@ -2,7 +2,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: PoffStore
+    #if DEBUG
     @State private var showProvisioningSheet = false
+    #endif
 
     private var theme: PoffColorway { store.selectedColorway }
 
@@ -170,7 +172,8 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.cardBackground)
 
-                // MARK: - Üretim Araçları
+                #if DEBUG
+                // MARK: - Üretim Araçları (Sadece geliştirici Debug derlemesinde görünür — App Store Release sürümünde tamamen gizlenir)
                 Section {
                     Button {
                         showProvisioningSheet = true
@@ -179,22 +182,26 @@ struct SettingsView: View {
                             .foregroundStyle(theme.accentColor)
                     }
                 } header: {
-                    Text("Üretim Araçları")
+                    Text("Üretim Araçları (Sadece Geliştirici)")
                 } footer: {
-                    Text("Boş Anti-Metal NTAG213/215 çiplerine doğrudan iPhone'unla imzalı poff.com.tr/t/POFF-0001 kimliği yazabilirsin.")
+                    Text("Bu bölüm yalnızca Xcode Debug sürümünde görünür. App Store sürümünde müşterilere gizlidir.")
                 }
                 .listRowBackground(theme.cardBackground)
+                #endif
             }
             .scrollContentBackground(.hidden)
             .background(theme.canvasBackground.ignoresSafeArea())
             .navigationTitle("Ayarlar")
+            #if DEBUG
             .sheet(isPresented: $showProvisioningSheet) {
                 NFCProvisioningSheet()
             }
+            #endif
         }
     }
 }
 
+#if DEBUG
 private struct NFCProvisioningSheet: View {
     @EnvironmentObject private var store: PoffStore
     @Environment(\.dismiss) private var dismiss
@@ -282,3 +289,4 @@ private struct NFCProvisioningSheet: View {
         }
     }
 }
+#endif
