@@ -9,8 +9,8 @@ const COLORS = [
   { id: "white", name: "Beyaz",   bg: "#F3F3F0", img: "assets/colors/white.jpg" },
   { id: "red",   name: "Kırmızı", bg: "#C93338", img: "assets/colors/red.jpg"   },
   { id: "pink",  name: "Pembe",   bg: "#E99AB5", img: "assets/colors/pink.jpg"  },
-  { id: "blue",  name: "Mavi",    bg: "#1557C0", img: "assets/colors/blue.jpg"  },
-  { id: "green", name: "Yeşil",   bg: "#269643", img: "assets/colors/green.jpg" },
+  { id: "blue",  name: "Mavi",    bg: "#1557C0", img: "assets/colors/blue-v2.jpg"  },
+  { id: "green", name: "Yeşil",   bg: "#269643", img: "assets/colors/green-v2.jpg" },
 ];
 
 let orderColor1 = COLORS[0];

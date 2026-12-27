@@ -207,6 +207,10 @@ body {
   margin-top: 12px;
 }
 
+.pdp-thumbs-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .thumb {
   border: 2px solid transparent;
   border-radius: 16px;
