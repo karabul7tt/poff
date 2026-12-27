@@ -1,16 +1,16 @@
 // ---------------------------------------------------------------------------
-// poff — Apple Store Tarzı Ürün Sayfası & Görsel Ön Sipariş
+// poff — Saf Satış Odaklı Ürün Sayfası (6 Gerçek Renk: Siyah, Beyaz, Kırmızı, Pembe, Mavi, Yeşil)
 // ---------------------------------------------------------------------------
 const BRAND_NAME = "poff";
 const WAITLIST_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mehmetkarabul7tt@gmail.com";
 
 const COLORS = [
-  { id: "black", name: "Siyah",    bg: "#1A1B1F", img: "assets/colors/black.jpg", appImg: "assets/app/app-black.jpg", glow: "rgba(37, 99, 235, 0.34)" },
-  { id: "white", name: "Beyaz",    bg: "#F3F3F0", img: "assets/colors/white.jpg", appImg: "assets/app/app-white.jpg", glow: "rgba(255, 255, 255, 0.18)" },
-  { id: "red",   name: "Kırmızı",  bg: "#C93338", img: "assets/colors/red.jpg",   appImg: "assets/app/app-red.jpg",   glow: "rgba(239, 68, 68, 0.34)" },
-  { id: "pink",  name: "Pembe",    bg: "#E99AB5", img: "assets/colors/pink.jpg",  appImg: "assets/app/app-pink.jpg",  glow: "rgba(236, 72, 153, 0.32)" },
-  { id: "green", name: "Yeşil",    bg: "#2D6A4F", img: "assets/colors/green.jpg", appImg: "assets/app/app-green.jpg", glow: "rgba(34, 197, 94, 0.32)" },
-  { id: "navy",  name: "Lacivert", bg: "#1D3154", img: "assets/colors/navy.jpg",  appImg: "assets/app/app-navy.jpg",  glow: "rgba(59, 130, 246, 0.38)" },
+  { id: "black", name: "Siyah",   bg: "#1A1B1F", img: "assets/colors/black.jpg" },
+  { id: "white", name: "Beyaz",   bg: "#F3F3F0", img: "assets/colors/white.jpg" },
+  { id: "red",   name: "Kırmızı", bg: "#C93338", img: "assets/colors/red.jpg"   },
+  { id: "pink",  name: "Pembe",   bg: "#E99AB5", img: "assets/colors/pink.jpg"  },
+  { id: "blue",  name: "Mavi",    bg: "#1557C0", img: "assets/colors/blue.jpg"  },
+  { id: "green", name: "Yeşil",   bg: "#269643", img: "assets/colors/green.jpg" },
 ];
 
 let orderColor1 = COLORS[0];
@@ -18,7 +18,6 @@ let orderColor2 = COLORS[1];
 let activeOrderPlan = "single";
 
 function initStorefront() {
-  // 1) Hero renk seçici
   const heroSwatches = document.getElementById("heroSwatches");
   COLORS.forEach((c, idx) => {
     const btn = document.createElement("button");
@@ -31,7 +30,6 @@ function initStorefront() {
     heroSwatches.appendChild(btn);
   });
 
-  // 2) Hero galeri thumbnail tıklamaları
   document.querySelectorAll("#heroThumbs .thumb").forEach((thumb) => {
     thumb.addEventListener("click", () => {
       swapHeroImage(thumb.dataset.src);
@@ -40,20 +38,6 @@ function initStorefront() {
     });
   });
 
-  // 3) Bento iOS Uygulama 6-renk noktaları
-  const bentoDots = document.getElementById("bentoAppDots");
-  COLORS.forEach((c, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "bento-dot" + (idx === 0 ? " active" : "");
-    btn.style.background = c.bg;
-    btn.title = c.name;
-    btn.setAttribute("aria-label", `${c.name} teması`);
-    btn.onclick = () => applyBentoAppTheme(c);
-    bentoDots.appendChild(btn);
-  });
-
-  // 4) Modal renk seçicileri
   renderModalSwatches("modalSwatches1", 1);
   renderModalSwatches("modalSwatches2", 2);
   updateOrderPreview();
@@ -67,7 +51,7 @@ function swapHeroImage(src) {
   setTimeout(() => {
     img.src = src;
     img.classList.remove("fading");
-  }, 100);
+  }, 90);
 }
 
 function selectHeroColor(color, showColorPhoto = false) {
@@ -83,29 +67,9 @@ function selectHeroColor(color, showColorPhoto = false) {
     document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
   }
 
-  applyBentoAppTheme(color);
   renderModalSwatches("modalSwatches1", 1);
   updateOrderPreview();
   updateStickyBar();
-}
-
-function applyBentoAppTheme(color) {
-  const img = document.getElementById("bentoAppImg");
-  const glow = document.getElementById("bentoAppGlow");
-  if (img) {
-    img.classList.add("fading");
-    setTimeout(() => {
-      img.src = color.appImg;
-      img.alt = `poff iOS uygulaması — ${color.name}`;
-      img.classList.remove("fading");
-    }, 100);
-  }
-  if (glow) {
-    glow.style.background = `radial-gradient(circle at 50% 72%, ${color.glow}, transparent 65%)`;
-  }
-  document.querySelectorAll(".bento-dot").forEach((el, idx) => {
-    el.classList.toggle("active", COLORS[idx].id === color.id);
-  });
 }
 
 function setHeroPlan(plan) {
@@ -117,6 +81,8 @@ function setHeroPlan(plan) {
   document.getElementById("heroPriceNote").textContent = isDuo
     ? "2 adet • Tanesi 449 TL"
     : "Tek seferlik • Abonelik yok";
+  const buyBtn = document.getElementById("heroBuyBtn");
+  if (buyBtn) buyBtn.textContent = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
   setOrderPlan(plan);
   updateStickyBar();
 }
@@ -190,8 +156,7 @@ function updateOrderPreview() {
 }
 
 function openWaitlistModal(plan) {
-  if (plan) setOrderPlan(plan);
-  else setOrderPlan(activeOrderPlan);
+  setOrderPlan(plan || activeOrderPlan);
   document.getElementById("orderFormWrap").classList.remove("hidden");
   document.getElementById("orderSuccessWrap").classList.add("hidden");
   const modal = document.getElementById("orderModal");

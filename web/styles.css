@@ -233,13 +233,40 @@ body {
   display: block;
 }
 
+.pdp-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
 .pdp-tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.10em;
   color: var(--blue);
-  margin-bottom: 10px;
+}
+
+.stock-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.11);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.stock-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
 }
 
 .pdp-buybox h1 {
@@ -415,6 +442,7 @@ body {
 .bento-wide {
   grid-column: 1 / -1;
   aspect-ratio: 21 / 10;
+  cursor: pointer;
 }
 
 .bento-wide img {
@@ -484,7 +512,7 @@ body {
   margin-top: 4px;
 }
 
-/* Bento Sağ Alt: Koyu Etkileşimli iOS Uygulama Kartı */
+/* Bento Sağ Alt: Koyu Çift iPhone Uygulama Kartı */
 .bento-app {
   background: #0a0c11;
   color: #ffffff;
@@ -493,92 +521,75 @@ body {
   flex-direction: column;
   justify-content: space-between;
   min-height: 460px;
+  cursor: pointer;
 }
 
 .bento-app-glow {
   position: absolute;
   inset: -20%;
-  background: radial-gradient(circle at 50% 72%, rgba(37, 99, 235, 0.34), transparent 65%);
+  background: radial-gradient(circle at 55% 75%, rgba(37, 99, 235, 0.36), transparent 65%);
   pointer-events: none;
-  transition: background 0.3s ease;
 }
 
 .bento-app-top {
   position: relative;
   z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 14px;
   margin-bottom: 18px;
 }
 
 .bento-app-top h3 {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.035em;
-  line-height: 1.08;
+  line-height: 1.06;
 }
 
 .bento-app-top p {
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.62);
-  margin-top: 5px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.64);
+  margin-top: 6px;
 }
 
-.bento-app-dots {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 140px;
-}
-
-.bento-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.bento-dot:hover {
-  transform: scale(1.12);
-}
-
-.bento-dot.active {
-  box-shadow: 0 0 0 2px #0a0c11, 0 0 0 4px #60a5fa;
-  transform: scale(1.1);
-}
-
-.bento-phone-wrap {
+.bento-dual-phones {
   position: relative;
   z-index: 2;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   overflow: hidden;
-  max-height: 315px;
+  height: 310px;
 }
 
 .bento-phone {
   position: relative;
-  width: 235px;
-  padding: 8px 8px 0;
-  border-radius: 36px 36px 0 0;
+  width: 205px;
+  padding: 7px 7px 0;
+  border-radius: 34px 34px 0 0;
   background: #1b1e26;
   border: 2px solid rgba(255, 255, 255, 0.18);
   border-bottom: none;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.48);
+}
+
+.bento-phone.back-phone {
+  width: 186px;
+  margin-right: -46px;
+  margin-bottom: -18px;
+  opacity: 0.92;
+  transform: rotate(-4deg);
+}
+
+.bento-phone.front-phone {
+  z-index: 2;
 }
 
 .bento-island {
   position: absolute;
-  top: 14px;
+  top: 13px;
   left: 50%;
   transform: translateX(-50%);
-  width: 60px;
-  height: 15px;
+  width: 54px;
+  height: 13px;
   border-radius: 999px;
   background: #000000;
   z-index: 3;
@@ -587,12 +598,7 @@ body {
 .bento-phone img {
   width: 100%;
   display: block;
-  border-radius: 28px 28px 0 0;
-  transition: opacity 0.18s ease;
-}
-
-.bento-phone img.fading {
-  opacity: 0.35;
+  border-radius: 26px 26px 0 0;
 }
 
 /* 3. KEYNOTE VURGU ŞERİDİ */

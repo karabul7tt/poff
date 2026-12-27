@@ -18,7 +18,7 @@ enum PoffColorway: String, CaseIterable, Codable, Identifiable {
         case .red:   return "Kırmızı"
         case .pink:  return "Pembe"
         case .green: return "Yeşil"
-        case .navy:  return "Lacivert"
+        case .navy:  return "Mavi"
         }
     }
 
@@ -28,8 +28,8 @@ enum PoffColorway: String, CaseIterable, Codable, Identifiable {
         case .white: return Color(red: 0.97, green: 0.97, blue: 0.96)
         case .red:   return Color(red: 0.78, green: 0.18, blue: 0.21)
         case .pink:  return Color(red: 0.92, green: 0.57, blue: 0.69)
-        case .green: return Color(red: 0.16, green: 0.44, blue: 0.30)
-        case .navy:  return Color(red: 0.11, green: 0.19, blue: 0.35)
+        case .green: return Color(red: 0.15, green: 0.59, blue: 0.27)
+        case .navy:  return Color(red: 0.08, green: 0.35, blue: 0.78)
         }
     }
 
@@ -39,8 +39,8 @@ enum PoffColorway: String, CaseIterable, Codable, Identifiable {
         case .white: return Color(red: 0.83, green: 0.84, blue: 0.86)
         case .red:   return Color(red: 0.60, green: 0.12, blue: 0.15)
         case .pink:  return Color(red: 0.80, green: 0.43, blue: 0.56)
-        case .green: return Color(red: 0.11, green: 0.32, blue: 0.21)
-        case .navy:  return Color(red: 0.08, green: 0.14, blue: 0.26)
+        case .green: return Color(red: 0.10, green: 0.44, blue: 0.19)
+        case .navy:  return Color(red: 0.05, green: 0.25, blue: 0.60)
         }
     }
 

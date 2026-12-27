@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>poff — Dokun. Kilitlensin.</title>
-  <meta name="description" content="iPhone'unu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Pil yok, abonelik yok. 499 TL." />
+  <meta name="description" content="iPhone'unu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Pil yok, abonelik yok. Tek seferlik 499 TL." />
   <link rel="canonical" href="https://poff.com.tr/" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -36,22 +36,21 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#vitrin">Keşfet</a>
-        <a href="#uygulama">Uygulama</a>
+        <a href="#vitrin">Görseller</a>
         <a href="#sss">SSS</a>
       </nav>
 
       <button type="button" class="nav-cta-pill" onclick="openWaitlistModal()">
-        Ön Sipariş — 499 TL
+        Hemen Ayırt — 499 TL
       </button>
     </header>
   </div>
 
   <main>
-    <!-- 1. APPLE STORE TARZI DİREKT ÜRÜN & SATIN ALMA HERO -->
+    <!-- 1. SAF SATIŞ ODAKLI APPLE STORE ÜRÜN EKRANI -->
     <section class="pdp-hero" id="heroSection">
       <div class="container pdp-grid">
-        <!-- Sol: Dev Etkileşimli Ürün Galerisi -->
+        <!-- Sol: Ürün Galerisi -->
         <div class="pdp-gallery">
           <div class="pdp-main-stage">
             <img id="heroMainImg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
@@ -60,11 +59,11 @@
             <button type="button" class="thumb active" data-src="assets/poff-hero.jpg" aria-label="Masa görünümü">
               <img src="assets/poff-hero.jpg" alt="" />
             </button>
-            <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında dokunma">
-              <img src="assets/poff-tap.jpg" alt="" />
-            </button>
             <button type="button" class="thumb" data-src="assets/poff-colors.jpg" aria-label="6 renk">
               <img src="assets/poff-colors.jpg" alt="" />
+            </button>
+            <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında dokunma">
+              <img src="assets/poff-tap.jpg" alt="" />
             </button>
             <button type="button" class="thumb" data-src="assets/poff-front-back.jpg" aria-label="Ön ve arka">
               <img src="assets/poff-front-back.jpg" alt="" />
@@ -72,12 +71,16 @@
           </div>
         </div>
 
-        <!-- Sağ: Net, Sıfır Laf Kalabalığı Seçim & Sipariş Kutusu -->
+        <!-- Sağ: Direkt Satın Alma / Ön Sipariş Kutusu -->
         <div class="pdp-buybox">
-          <span class="pdp-tag">FİZİKSEL iPHONE ODAK BLOĞU</span>
+          <div class="pdp-top-meta">
+            <span class="pdp-tag">iPHONE FİZİKSEL ODAK BLOĞU</span>
+            <span class="stock-dot">İlk Parti Açık</span>
+          </div>
+
           <h1>Dokun. <span class="blue">Kilitlensin.</span></h1>
           <p class="pdp-one-liner">
-            iPhone’unu <strong>poff</strong>’a dokundur, Instagram &amp; TikTok kapansın. Açmak için yerinden kalk.
+            iPhone’unu dokundur, Instagram &amp; TikTok kapansın. Açmak için yerinden kalk.
           </p>
 
           <div class="pdp-price-line">
@@ -85,16 +88,16 @@
             <span class="pdp-price-note" id="heroPriceNote">Tek seferlik • Abonelik yok</span>
           </div>
 
-          <!-- Renk Seçici (Tıklayınca üstteki ürün fotoğrafı da değişir!) -->
+          <!-- 6 Gerçek Renk Seçimi -->
           <div class="pdp-block">
             <div class="pdp-block-head">
-              <span>Renk</span>
+              <span>Renk Seç</span>
               <strong id="heroColorLabel">Siyah</strong>
             </div>
             <div class="hero-swatches" id="heroSwatches"></div>
           </div>
 
-          <!-- Adet Seçici -->
+          <!-- 1 Adet / 2 Adet Paket -->
           <div class="pdp-block">
             <div class="pdp-qty-grid">
               <button type="button" class="qty-pill active" id="heroQty1" onclick="setHeroPlan('single')">
@@ -103,13 +106,13 @@
               </button>
               <button type="button" class="qty-pill" id="heroQty2" onclick="setHeroPlan('duo')">
                 <strong>2 Adet <em class="save-badge">-100 TL</em></strong>
-                <span>899 TL</span>
+                <span>899 TL • 2 renk</span>
               </button>
             </div>
           </div>
 
-          <button type="button" class="btn btn-blue btn-hero-buy" onclick="openWaitlistModal()">
-            Ön Sipariş Ayırt
+          <button type="button" class="btn btn-blue btn-hero-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
+            Hemen Ayırt — 499 TL
           </button>
 
           <div class="pdp-micro-facts">
@@ -123,12 +126,11 @@
       </div>
     </section>
 
-    <!-- 2. BENTO GÖRSEL VİTRİN (Sıfır Paragraf, Tam Görsel Etki) -->
+    <!-- 2. GÖRSEL VİTRİN (Sıfır Oyuncak, Sıfır Paragraf — Saf Ürün Çekiciliği) -->
     <section class="section" id="vitrin">
       <div class="container">
         <div class="bento-grid">
-          <!-- Büyük Tam Genişlik Kart: Buzdolabı Dokunuşu -->
-          <article class="bento-card bento-wide">
+          <article class="bento-card bento-wide" onclick="openWaitlistModal()">
             <img src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna iPhone dokundurma" />
             <div class="bento-scrim"></div>
             <div class="bento-text">
@@ -136,30 +138,28 @@
             </div>
           </article>
 
-          <!-- Sol Alt Kart: 6 Mat Renk -->
           <article class="bento-card bento-square" onclick="openWaitlistModal()">
-            <img src="assets/poff-colors.jpg" alt="6 farklı poff rengi" />
+            <img src="assets/poff-colors.jpg" alt="6 gerçek poff rengi" />
             <div class="bento-scrim light-bottom"></div>
             <div class="bento-text dark-on-light">
-              <h3>6 mat renk.</h3>
-              <p>50 × 50 mm • Mıknatıslı</p>
+              <h3>6 gerçek renk.</h3>
+              <p>Siyah · Beyaz · Kırmızı · Pembe · Mavi · Yeşil</p>
             </div>
           </article>
 
-          <!-- Sağ Alt Kart: Gerçek iOS Uygulaması (Etkileşimli Renk = Tema) -->
-          <article class="bento-card bento-app" id="uygulama">
-            <div class="bento-app-glow" id="bentoAppGlow"></div>
+          <article class="bento-card bento-app" onclick="openWaitlistModal()">
+            <div class="bento-app-glow"></div>
             <div class="bento-app-top">
-              <div>
-                <h3>Rengini seç.<br />Tümü değişsin.</h3>
-                <p>Ücretsiz iOS uygulaması.</p>
-              </div>
-              <div class="bento-app-dots" id="bentoAppDots"></div>
+              <h3>Ücretsiz iOS<br />uygulaması.</h3>
+              <p>Rengine göre tema · Katı Mod</p>
             </div>
-            <div class="bento-phone-wrap">
-              <div class="bento-phone">
+            <div class="bento-dual-phones">
+              <div class="bento-phone back-phone">
+                <img src="assets/app/app-pink.jpg" alt="poff Pembe tema" />
+              </div>
+              <div class="bento-phone front-phone">
                 <div class="bento-island"></div>
-                <img id="bentoAppImg" src="assets/app/app-black.jpg" alt="poff iOS uygulaması" />
+                <img src="assets/app/app-black.jpg" alt="poff Siyah tema" />
               </div>
             </div>
           </article>
@@ -167,7 +167,7 @@
       </div>
     </section>
 
-    <!-- 3. APPLE KEYNOTE VURGU ŞERİDİ -->
+    <!-- 3. VURUCU KAPANIŞ BANDI -->
     <section class="keynote-band">
       <div class="container">
         <div class="keynote-hook">
@@ -192,7 +192,7 @@
 
         <div class="keynote-cta">
           <button type="button" class="btn btn-white btn-lg" onclick="openWaitlistModal()">
-            Ön Sipariş Ayırt — 499 TL
+            Rengini Şimdi Ayırt — 499 TL
           </button>
         </div>
       </div>
@@ -201,19 +201,19 @@
     <!-- 4. SADECE 3 NET SORU -->
     <section class="section faq-section" id="sss">
       <div class="container faq-wrap">
-        <h2 class="faq-title">Aklına takılanlar</h2>
+        <h2 class="faq-title">Sıkça Sorulanlar</h2>
 
         <details class="faq-item">
-          <summary>poff’u evde unutursam telefonum kilitli mi kalır?</summary>
-          <p>Hayır. Uygulamada 5 acil kilit açma hakkın var.</p>
+          <summary>Ön siparişte şimdi ödeme alıyor musunuz?</summary>
+          <p>Hayır. Sadece rengini ayırtıyorsun; kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
         </details>
         <details class="faq-item">
           <summary>Hangi telefonlarda çalışır?</summary>
           <p>iOS 17 ve üzeri NFC destekli tüm iPhone’larla (iPhone XS ve sonrası) tam uyumludur.</p>
         </details>
         <details class="faq-item">
-          <summary>Ön siparişte şimdi ödeme alıyor musunuz?</summary>
-          <p>Hayır. Sadece rengini ayırtıyorsun; kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
+          <summary>poff’u evde unutursam kilitli mi kalırım?</summary>
+          <p>Hayır. Uygulama içinde 5 acil kilit açma hakkın her zaman hazırdır.</p>
         </details>
       </div>
     </section>
@@ -238,7 +238,7 @@
       <span id="stickyPrice">499 TL</span>
     </div>
     <button type="button" class="btn btn-blue sticky-btn" onclick="openWaitlistModal()">
-      Ön Sipariş
+      Hemen Ayırt
     </button>
   </div>
 
