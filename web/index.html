@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://poff.com.tr/" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#FCFAEE" />
+  <meta name="theme-color" content="#f3f3f6" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="poff" />
@@ -21,236 +21,415 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#" class="brand-wordmark" aria-label="poff">
-        <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
-          <line x1="12" y1="2.5" x2="12" y2="11.2" stroke="#B8001F" stroke-width="3.0" stroke-linecap="round"/>
-        </svg><span>ff</span>
-      </a>
+  <div class="lml-root" id="lmlRoot">
+    <!-- 1. STICKY NAV (Lilac Meadow düzeni) -->
+    <header class="lml-nav" id="siteNav" data-scrolled="false">
+      <div class="lml-wrap">
+        <div class="lml-navin">
+          <a href="#top" class="lml-brand" aria-label="poff">
+            <span class="poff-mark">
+              <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
+                <line x1="12" y1="2.5" x2="12" y2="11.2" stroke="#B8001F" stroke-width="3.0" stroke-linecap="round"/>
+              </svg><span>ff</span>
+            </span>
+          </a>
 
-      <nav class="nav-links">
-        <a href="#nasil">Nasıl Çalışır</a>
-        <a href="#sss">SSS</a>
-      </nav>
+          <nav class="lml-links" aria-label="Ana menü">
+            <a href="#siparis" class="lml-link">Sipariş</a>
+            <a href="#ozellikler" class="lml-link">Özellikler</a>
+            <a href="#kullanim" class="lml-link">Kullanım</a>
+            <a href="#sss" class="lml-link">SSS</a>
+          </nav>
 
-      <button type="button" class="nav-cta" id="navCtaBtn" onclick="openWaitlistModal()">
-        Ön Sipariş — 499 TL
-      </button>
-    </div>
-  </header>
-
-  <main>
-    <!-- ÜRÜN SAYFASI -->
-    <section class="pdp-hero" id="heroSection">
-      <div class="container pdp-grid">
-        <!-- Sol: Ürün Fotoğrafları -->
-        <div class="pdp-gallery">
-          <div class="pdp-main-stage" id="heroMainStage">
-            <img id="heroMainImg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
-
-            <!-- 2 Adet seçilince iki modeli yan yana gösterir -->
-            <div class="hero-duo-stage hidden" id="heroDuoStage" aria-live="polite">
-              <div class="hero-duo-card" id="heroDuoCard1">
-                <div class="hero-duo-img-wrap">
-                  <img id="heroDuoImg1" src="assets/colors/black.jpg" alt="1. poff modeli" />
-                </div>
-                <span class="hero-duo-label">1. <strong id="heroDuoLabel1">Siyah</strong></span>
-              </div>
-
-              <span class="hero-duo-plus" aria-hidden="true">+</span>
-
-              <div class="hero-duo-card" id="heroDuoCard2">
-                <div class="hero-duo-img-wrap">
-                  <img id="heroDuoImg2" src="assets/colors/white.jpg" alt="2. poff modeli" />
-                </div>
-                <span class="hero-duo-label">2. <strong id="heroDuoLabel2">Beyaz</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pdp-thumbs" id="heroThumbs">
-            <button type="button" class="thumb active" data-src="assets/poff-hero.jpg" aria-label="Masa görünümü">
-              <img src="assets/poff-hero.jpg" alt="" />
+          <div class="lml-navend">
+            <button type="button" class="lml-btn" id="navCtaBtn" onclick="openWaitlistModal()">
+              Hemen Ayırt — 499 TL
             </button>
-            <button type="button" class="thumb" data-src="assets/poff-colors-v2.jpg" aria-label="6 renk">
-              <img src="assets/poff-colors-v2.jpg" alt="" />
-            </button>
-            <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında kullanım">
-              <img src="assets/poff-tap.jpg" alt="" />
+            <button type="button" class="lml-menu" id="mobileMenuBtn" aria-expanded="false" aria-label="Menüyü aç" onclick="toggleMobileMenu()">
+              <span></span>
+              <span></span>
             </button>
           </div>
         </div>
 
-        <!-- Sağ: Satın Alma Kutusu -->
-        <div class="pdp-buybox">
-          <h1>poff Odak Bloğu</h1>
+        <nav class="lml-drawer" id="mobileDrawer" data-open="false" aria-label="Mobil menü">
+          <a href="#siparis" onclick="closeMobileMenu()">Sipariş</a>
+          <a href="#ozellikler" onclick="closeMobileMenu()">Özellikler</a>
+          <a href="#kullanim" onclick="closeMobileMenu()">Kullanım</a>
+          <a href="#sss" onclick="closeMobileMenu()">SSS</a>
+        </nav>
+      </div>
+    </header>
 
-          <div class="pdp-price-line">
-            <span class="pdp-price" id="heroPrice">499 TL</span>
-            <span class="pdp-price-note" id="heroPriceNote">Tek seferlik ödeme, abonelik yok</span>
+    <main>
+      <!-- 2. FRAMED HERO STAGE -->
+      <section class="lml-hero lml-sec" id="top" data-sec="top">
+        <div class="lml-wrap">
+          <div class="lml-stage" id="heroStage">
+            <img class="lml-heroimg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
+            <div class="lml-heroscrim"></div>
+
+            <div class="lml-herocopy">
+              <h1 class="lml-h1">Dokun.<br />Kilitlensin.</h1>
+              <p class="lml-herosub">
+                Telefonunu fiziksel poff bloğuna dokundur, Instagram ve TikTok kapansın. Açmak için yerinden kalk.
+              </p>
+              <a href="#siparis" class="lml-btn lml-btn--lg">Rengini Seç — 499 TL</a>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <p class="pdp-desc">
-            Telefonunu dokundur, Instagram ve TikTok anında kilitlensin. Açmak için yerinden kalkıp bloğa tekrar dokun.
+      <!-- 3. STATEMENT INTRO -->
+      <section class="lml-sec lml-what" id="urun" data-sec="urun">
+        <div class="lml-wrap lml-whatgrid" data-rv>
+          <div>
+            <h2 class="lml-h2">poff nedir?</h2>
+            <a href="#siparis" class="lml-btn">Renkleri gör</a>
+          </div>
+          <p class="lml-statement">
+            poff, masandan uzak bir yere yapıştırdığın <em>mıknatıslı odak bloğudur</em>. Tek dokunuşla seçtiğin uygulamaları kilitler; pil yok, abonelik yok.
           </p>
+        </div>
+      </section>
 
-          <!-- Paket Seçimi -->
-          <div class="pdp-block">
-            <div class="pdp-block-head">
-              <span>Paket</span>
+      <!-- 4. CANLI SİPARİŞ & ÇİFT MODEL KONFİGÜRATÖRÜ (lml-calcbox düzeni) -->
+      <section class="lml-sec lml-calc" id="siparis" data-sec="siparis">
+        <div class="lml-wrap">
+          <div class="lml-calcbox" data-rv>
+            <div class="config-left">
+              <p class="lml-kicker">İlk parti ön sipariş</p>
+              <h2 class="lml-h2">poff Odak Bloğu</h2>
+              <p class="lml-lede" id="heroPriceNote">Tek seferlik ödeme, aylık abonelik yok.</p>
+
+              <!-- Paket Seçimi (lml-seg tarzı) -->
+              <div class="lml-field">
+                <div class="lml-fieldhead">
+                  <span class="lml-fieldlabel">Paket seçimi</span>
+                  <output class="lml-amount" id="heroPrice">499 TL</output>
+                </div>
+                <div class="lml-seg config-seg" role="group" aria-label="Paket seçimi">
+                  <button type="button" id="heroQty1" aria-pressed="true" onclick="setHeroPlan('single')">
+                    1 Adet — 499 TL
+                  </button>
+                  <button type="button" id="heroQty2" aria-pressed="false" onclick="setHeroPlan('duo')">
+                    2 Adet — 899 TL <em class="seg-save">-100 TL</em>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 1. Renk -->
+              <div class="lml-field">
+                <div class="lml-fieldhead">
+                  <span class="lml-fieldlabel" id="heroColor1Title">Renk</span>
+                  <strong class="swatch-name" id="heroColorLabel">Siyah</strong>
+                </div>
+                <div class="hero-swatches" id="heroSwatches"></div>
+              </div>
+
+              <!-- 2. Renk (2 Adet seçilince görünür) -->
+              <div class="lml-field hidden" id="heroColor2Block">
+                <div class="lml-fieldhead">
+                  <span class="lml-fieldlabel">2. Renk</span>
+                  <strong class="swatch-name" id="heroColor2Label">Beyaz</strong>
+                </div>
+                <div class="hero-swatches" id="heroSwatches2"></div>
+              </div>
+
+              <div class="config-actions">
+                <button type="button" class="lml-btn lml-btn--light lml-btn--lg config-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
+                  Hemen Ayırt — 499 TL
+                </button>
+                <p class="lml-compare">Şimdi ödeme alınmaz. Kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
+              </div>
             </div>
-            <div class="pdp-qty-grid">
-              <button type="button" class="qty-pill active" id="heroQty1" onclick="setHeroPlan('single')">
-                <strong>1 Adet</strong>
-                <span>499 TL</span>
+
+            <!-- Sağ: Ürün Önizleme Paneli (lml-chartbox tarzı) -->
+            <div class="lml-chartbox preview-panel">
+              <div class="pdp-main-stage" id="heroMainStage">
+                <img id="heroMainImg" src="assets/colors/black.jpg" alt="poff fiziksel odak bloğu" />
+
+                <!-- 2 Adet seçilince iki model yan yana -->
+                <div class="hero-duo-stage hidden" id="heroDuoStage" aria-live="polite">
+                  <div class="hero-duo-card" id="heroDuoCard1">
+                    <div class="hero-duo-img-wrap">
+                      <img id="heroDuoImg1" src="assets/colors/black.jpg" alt="1. poff modeli" />
+                    </div>
+                    <span class="hero-duo-label">01 <strong id="heroDuoLabel1">Siyah</strong></span>
+                  </div>
+
+                  <span class="hero-duo-plus" aria-hidden="true">+</span>
+
+                  <div class="hero-duo-card" id="heroDuoCard2">
+                    <div class="hero-duo-img-wrap">
+                      <img id="heroDuoImg2" src="assets/colors/white.jpg" alt="2. poff modeli" />
+                    </div>
+                    <span class="hero-duo-label">02 <strong id="heroDuoLabel2">Beyaz</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pdp-thumbs" id="heroThumbs">
+                <button type="button" class="thumb" data-src="assets/poff-hero.jpg" aria-label="Masa görünümü">
+                  <img src="assets/poff-hero.jpg" alt="" />
+                </button>
+                <button type="button" class="thumb" data-src="assets/poff-colors-v2.jpg" aria-label="6 renk">
+                  <img src="assets/poff-colors-v2.jpg" alt="" />
+                </button>
+                <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında kullanım">
+                  <img src="assets/poff-tap.jpg" alt="" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 3-CARD FEATURE ROW (lml-feats: 2.15fr 1fr 1fr) -->
+      <section class="lml-sec" id="ozellikler" data-sec="ozellikler">
+        <div class="lml-wrap lml-feats">
+          <article class="lml-feat lml-feat--bloom" data-rv>
+            <h3>6 gerçek renk.<br />Mıknatıslı gövde.</h3>
+            <img class="feat-photo" src="assets/poff-colors-v2.jpg" alt="6 gerçek poff rengi" />
+            <p>Siyah, Beyaz, Kırmızı, Pembe, Mavi ve Yeşil. Buzdolabına veya metal yüzeye tek hareketle yapışır.</p>
+          </article>
+
+          <article class="lml-feat lml-feat--deep" data-rv>
+            <h3>Pil yok.<br />Abonelik yok.</h3>
+            <div class="lml-viz" aria-hidden="true">
+              <svg viewBox="0 -2 120 64" class="lml-svg lml-peg">
+                <path d="M0 30H120" stroke="rgba(255,255,255,.26)" stroke-dasharray="2 3" />
+                <text x="0" y="15" font-size="9" fill="rgba(255,255,255,.6)">0 TL / ay</text>
+                <path class="lml-pegline" d="M0 30L20 30L40 30L60 30L80 30L100 30L120 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <circle class="lml-pegdot" cx="120" cy="30" r="3.2" fill="currentColor" />
+              </svg>
+            </div>
+            <p>İçinde pasif NFC çipi bulunur. Bir kere alırsın, şarj derdi ve aylık ücret olmadan ömür boyu kullanırsın.</p>
+          </article>
+
+          <article class="lml-feat lml-feat--deep" data-rv>
+            <h3>Katı Mod.<br />Sıfır kaçamak.</h3>
+            <div class="lml-viz">
+              <div class="lml-auto">
+                <button type="button" role="switch" id="strictPreviewSwitch" aria-checked="true" aria-label="Katı Mod önizleme" class="lml-switch" onclick="toggleStrictPreview()"></button>
+                <span class="lml-autolabel" id="strictPreviewLabel">Katı Mod · açık</span>
+              </div>
+            </div>
+            <p>Kilit aktifken uygulama silmeyi kapatabilir, bloğa dokunmadan kilidi açmayı imkansız hale getirebilirsin.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. NUMBERED USE CASES WITH AUTO-PROGRESS BAR (lml-uc) -->
+      <section class="lml-sec" id="kullanim" data-sec="kullanim">
+        <div class="lml-wrap lml-uc" id="ucWrap" data-paused="false">
+          <div class="lml-uchead" data-rv>
+            <p class="lml-kicker">Günlük rutin</p>
+            <h2 class="lml-h2">Nerede kullanılır?</h2>
+            <p class="lml-lede">Telefonu uzaklaştırmanın en kolay yolu, kilidi açmak için yerinden kalkmanı gerektirmesi.</p>
+
+            <div class="lml-tabs" role="tablist" aria-label="Kullanım alanları">
+              <button type="button" role="tab" class="lml-tab" data-tab="0" aria-selected="true" onclick="selectUseCase(0)">
+                <span class="lml-tabn">01</span>
+                <span class="lml-tabt">Gece &amp; Uyku</span>
+                <svg class="lml-svg" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="lml-tabbar"></span>
               </button>
-              <button type="button" class="qty-pill" id="heroQty2" onclick="setHeroPlan('duo')">
-                <strong>2 Adet <em class="save-badge">100 TL indirim</em></strong>
-                <span>899 TL (2 renk)</span>
+
+              <button type="button" role="tab" class="lml-tab" data-tab="1" aria-selected="false" onclick="selectUseCase(1)">
+                <span class="lml-tabn">02</span>
+                <span class="lml-tabt">Ders &amp; Derin İş</span>
+                <svg class="lml-svg" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="lml-tabbar"></span>
+              </button>
+
+              <button type="button" role="tab" class="lml-tab" data-tab="2" aria-selected="false" onclick="selectUseCase(2)">
+                <span class="lml-tabn">03</span>
+                <span class="lml-tabt">Ücretsiz Uygulama</span>
+                <svg class="lml-svg" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="lml-tabbar"></span>
               </button>
             </div>
           </div>
 
-          <!-- 1. Renk -->
-          <div class="pdp-block">
-            <div class="pdp-block-head">
-              <span id="heroColor1Title">Renk</span>
-              <strong id="heroColorLabel">Siyah</strong>
+          <div class="lml-cards" data-rv>
+            <article class="lml-card" data-panel="0" data-on="true">
+              <div class="lml-cardtext">
+                <h3>Buzdolabına yapıştır, yatakta Reels bitti.</h3>
+                <p>Yatmadan önce mutfakta bloğa dokundur. Yatakta telefonun elinde kalsa bile sosyal medya açılmaz.</p>
+                <a href="#siparis" class="lml-more">
+                  <span><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Hemen ayırt
+                </a>
+              </div>
+              <div class="lml-artbox">
+                <img class="uc-photo" src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna dokunma" />
+              </div>
+            </article>
+
+            <article class="lml-card" data-panel="1" data-on="false">
+              <div class="lml-cardtext">
+                <h3>Masaya otur, tek dokunuşla odaklan.</h3>
+                <p>Sınav, yazılım veya okuma modunu seç. Sadece işine yarayan uygulamalar açık kalsın, gerisi sussun.</p>
+                <a href="#siparis" class="lml-more">
+                  <span><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  2'li paketi incele
+                </a>
+              </div>
+              <div class="lml-artbox">
+                <img class="uc-photo" src="assets/poff-hero.jpg" alt="Çalışma masasında poff odak bloğu" />
+              </div>
+            </article>
+
+            <article class="lml-card" data-panel="2" data-on="false">
+              <div class="lml-cardtext">
+                <h3>Rengine göre tema, saniyede kurulum.</h3>
+                <p>Hangi poff rengini aldıysan uygulama ona bürünür. Modlarını kur, dokundur ve telefonunu geri kazan.</p>
+                <a href="#siparis" class="lml-more">
+                  <span><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  Rengini seç
+                </a>
+              </div>
+              <div class="lml-artbox uc-app-box">
+                <img src="assets/app/app-black.jpg" alt="poff uygulama siyah tema" />
+                <img src="assets/app/app-pink.jpg" alt="poff uygulama pembe tema" />
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SPLIT FAQ ACCORDION (lml-faq) -->
+      <section class="lml-sec" id="sss" data-sec="sss">
+        <div class="lml-wrap lml-faq">
+          <div class="lml-faqhead" data-rv>
+            <p class="lml-kicker">SSS</p>
+            <h2 class="lml-h2">Merak edilenler</h2>
+            <p class="lml-lede">Ön sipariş, uyumluluk ve acil durum kilidi hakkında en çok sorulanlar.</p>
+          </div>
+
+          <div data-rv>
+            <div class="lml-qa">
+              <h3>
+                <button type="button" class="lml-q" aria-expanded="true" onclick="toggleFaq(this)">
+                  Ön siparişte şimdi ödeme alıyor musunuz?
+                  <span class="lml-plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="lml-a" data-open="true">
+                <div><p>Hayır. Sadece rengini ayırtıyorsun; ilk parti kargoya hazır olduğunda sana ulaşıp onay aldıktan sonra gönderiyoruz.</p></div>
+              </div>
             </div>
-            <div class="hero-swatches" id="heroSwatches"></div>
-          </div>
 
-          <!-- 2. Renk (2 Adet seçilince açılır) -->
-          <div class="pdp-block hidden" id="heroColor2Block">
-            <div class="pdp-block-head">
-              <span>2. Renk</span>
-              <strong id="heroColor2Label">Beyaz</strong>
+            <div class="lml-qa">
+              <h3>
+                <button type="button" class="lml-q" aria-expanded="false" onclick="toggleFaq(this)">
+                  Hangi telefonlarda çalışır?
+                  <span class="lml-plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="lml-a" data-open="false">
+                <div><p>iOS 17 ve üzeri NFC destekli tüm iPhone modelleriyle (iPhone XS ve sonrası) tam uyumludur. Uygulama ücretsizdir.</p></div>
+              </div>
             </div>
-            <div class="hero-swatches" id="heroSwatches2"></div>
+
+            <div class="lml-qa">
+              <h3>
+                <button type="button" class="lml-q" aria-expanded="false" onclick="toggleFaq(this)">
+                  poff’u evde unutursam kilitli mi kalırım?
+                  <span class="lml-plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="lml-a" data-open="false">
+                <div><p>Hayır. Uygulama içinde acil durumlar için 5 kilit açma hakkın her zaman hazırdır.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FRAMED CLOSING BAND (lml-joinbox) -->
+      <section class="lml-sec lml-join" id="katil" data-sec="katil">
+        <div class="lml-wrap">
+          <div class="lml-joinbox" data-rv>
+            <div class="lml-joincopy">
+              <h2 class="lml-h2">İlk partide yerini ayırt.</h2>
+              <p>Tek seferlik 499 TL, ikili paket 899 TL. Şimdi ödeme alınmaz.</p>
+              <button type="button" class="lml-btn lml-btn--lg" onclick="openWaitlistModal()">
+                Ön Sipariş Ayırt
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 9. SIGNATURE FOOTER WITH OVERSIZED WORDMARK (lml-foot) -->
+    <footer class="lml-foot">
+      <div class="lml-wrap">
+        <div class="lml-footgrid">
+          <div>
+            <a href="#top" class="lml-brand">
+              <span class="poff-mark">
+                <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
+                  <line x1="12" y1="2.5" x2="12" y2="11.2" stroke="#B8001F" stroke-width="3.0" stroke-linecap="round"/>
+                </svg><span>ff</span>
+              </span>
+            </a>
+            <p class="lml-tagline">Dokun, kilitlensin. Pil yok, abonelik yok — sadece fiziksel bir sınır.</p>
           </div>
 
-          <button type="button" class="btn btn-primary btn-hero-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
-            Hemen Ayırt — 499 TL
-          </button>
+          <div class="lml-col">
+            <h4>Ürün</h4>
+            <ul>
+              <li><a href="#siparis">Renkler &amp; Paketler</a></li>
+              <li><a href="#ozellikler">Özellikler</a></li>
+              <li><a href="#kullanim">Kullanım Alanları</a></li>
+              <li><a href="#sss">Sıkça Sorulanlar</a></li>
+            </ul>
+          </div>
 
-          <ul class="pdp-notes">
-            <li>Ön siparişte şimdi ödeme alınmaz</li>
-            <li>Pil veya şarj gerektirmez, mıknatıslıdır</li>
-            <li>Ücretsiz mobil uygulama ile çalışır</li>
-          </ul>
+          <div class="lml-col">
+            <h4>Destek</h4>
+            <ul>
+              <li><a href="/destek">Destek Merkezi</a></li>
+              <li><a href="/gizlilik">Gizlilik Politikası</a></li>
+              <li><a href="#siparis" onclick="openWaitlistModal(); return false;">Ön Sipariş</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lml-word" aria-hidden="true">poff</div>
+
+        <div class="lml-bar">
+          <span>© 2026 poff.com.tr — Tüm hakları saklıdır.</span>
+          <nav aria-label="Yasal">
+            <a href="/gizlilik">Gizlilik</a>
+            <a href="/destek">Destek</a>
+          </nav>
         </div>
       </div>
-    </section>
+    </footer>
+  </div>
 
-    <!-- ÜRÜN DETAY ŞERİTLERİ -->
-    <section class="story-section" id="nasil">
-      <div class="container story-list">
-        <div class="story-row">
-          <div class="story-media">
-            <img src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna telefon dokundurma" />
-          </div>
-          <div class="story-copy">
-            <h2>Buzdolabına yapıştır, yatakta Reels bitsin.</h2>
-            <p>
-              Arkası güçlü mıknatıslı olduğu için buzdolabına veya çalışma masandan uzak bir metal yüzeye sabitlenir.
-              Uygulamaları açmak için telefonla değil, fiziksel olarak yerinden kalkıp bloğa dokunman gerekir.
-            </p>
-          </div>
-        </div>
-
-        <div class="story-row reverse">
-          <div class="story-media">
-            <img src="assets/poff-colors-v2.jpg" alt="6 farklı poff rengi" />
-          </div>
-          <div class="story-copy">
-            <h2>6 renk. Sıfır abonelik.</h2>
-            <p>
-              Siyah, Beyaz, Kırmızı, Pembe, Mavi ve Yeşil seçenekleriyle üretilir.
-              İçinde pasif NFC çipi bulunur; şarj etmene gerek kalmaz, bir kere alırsın ve sınırsız kullanırsın.
-            </p>
-          </div>
-        </div>
-
-        <div class="story-row app-row">
-          <div class="story-media app-showcase">
-            <img src="assets/app/app-black.jpg" alt="poff uygulama ekranı siyah tema" />
-            <img src="assets/app/app-pink.jpg" alt="poff uygulama ekranı pembe tema" />
-          </div>
-          <div class="story-copy">
-            <h2>Bloğunun rengine göre şekillenen uygulama.</h2>
-            <p>
-              Kilitlenecek uygulamaları tek dokunuşla seçersin. Ders, İş veya Uyku modları oluşturabilir,
-              istersen Katı Mod ile kilitliyken uygulamaların silinmesini de kapatabilirsin.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SADE KAPANIŞ BANDI -->
-    <section class="closing-band">
-      <div class="container closing-inner">
-        <div>
-          <h2>İlk partide yerini ayırt.</h2>
-          <p>Şimdi ödeme alınmaz. Kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
-        </div>
-        <button type="button" class="btn btn-light btn-lg" onclick="openWaitlistModal()">
-          Rengini Seç — 499 TL
-        </button>
-      </div>
-    </section>
-
-    <!-- SSS -->
-    <section class="faq-section" id="sss">
-      <div class="container faq-wrap">
-        <h2 class="faq-title">Sıkça Sorulanlar</h2>
-
-        <details class="faq-item">
-          <summary>Ön siparişte şimdi ödeme alıyor musunuz?</summary>
-          <p>Hayır. Sadece rengini ayırtıyorsun; kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Hangi telefonlarda çalışır?</summary>
-          <p>iOS 17 ve üzeri NFC destekli tüm iPhone’larla (iPhone XS ve sonrası) tam uyumludur.</p>
-        </details>
-        <details class="faq-item">
-          <summary>poff’u evde unutursam kilitli mi kalırım?</summary>
-          <p>Hayır. Uygulama içinde 5 acil kilit açma hakkın her zaman hazırdır.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <a href="#" class="brand-wordmark small" aria-label="poff">
-        <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
-          <line x1="12" y1="2.5" x2="12" y2="11.2" stroke="#B8001F" stroke-width="3.0" stroke-linecap="round"/>
-        </svg><span>ff</span>
-      </a>
-      <p>© 2026 poff.com.tr — <a href="/gizlilik" class="footer-link">Gizlilik</a> / <a href="/destek" class="footer-link">Destek</a></p>
-    </div>
-  </footer>
-
-  <!-- MOBİL ALT BARI -->
+  <!-- MOBİL YAPIŞKAN BAR -->
   <div class="mobile-sticky-bar" id="mobileStickyBar" aria-hidden="true">
     <div class="sticky-info">
       <strong id="stickyTitle">poff — Siyah</strong>
       <span id="stickyPrice">499 TL</span>
     </div>
-    <button type="button" class="btn btn-primary sticky-btn" onclick="openWaitlistModal()">
+    <button type="button" class="lml-btn" onclick="openWaitlistModal()">
       Hemen Ayırt
     </button>
   </div>
 
-  <!-- ÖN SİPARİŞ MODALI -->
+  <!-- CANLI ÖNİZLEMELİ ÖN SİPARİŞ MODALI -->
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
     <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" onclick="closeOrderModal()" aria-label="Kapat">×</button>
@@ -328,7 +507,7 @@
               <input id="customerContact" name="contact" type="text" placeholder="ornek@mail.com veya 05XX..." required />
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+            <button type="submit" class="lml-btn lml-btn--lg btn-block" id="submitBtn">
               Ön Sipariş Ayırt
             </button>
           </form>
@@ -339,11 +518,11 @@
         <div class="success-icon">✓</div>
         <h3>Ön Siparişin Alındı</h3>
         <p id="successSummary"></p>
-        <button type="button" class="btn btn-dark btn-block" onclick="closeOrderModal()">Tamam</button>
+        <button type="button" class="lml-btn lml-btn--lg btn-block" onclick="closeOrderModal()">Tamam</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

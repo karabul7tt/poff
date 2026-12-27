@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// poff — Saf Satış Odaklı Ürün Sayfası (6 Gerçek Renk: Siyah, Beyaz, Kırmızı, Pembe, Mavi, Yeşil)
+// poff — Lilac Meadow Landing tasarım sistemi + 6 gerçek renk & 2'li model önizleme
 // ---------------------------------------------------------------------------
 const BRAND_NAME = "poff";
 const WAITLIST_EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mehmetkarabul7tt@gmail.com";
@@ -16,6 +16,7 @@ const COLORS = [
 let orderColor1 = COLORS[0];
 let orderColor2 = COLORS[1];
 let activeOrderPlan = "single";
+let activeUseCase = 0;
 
 function initStorefront() {
   renderHeroSwatches("heroSwatches", 1);
@@ -34,6 +35,104 @@ function initStorefront() {
   syncHeroDuoVisuals();
   updateOrderPreview();
   updateStickyBar();
+
+  initNavScroll();
+  initScrollReveal();
+  initUseCaseTabs();
+}
+
+function initNavScroll() {
+  const nav = document.getElementById("siteNav");
+  if (!nav) return;
+  const onScroll = () => {
+    const drawerOpen = document.getElementById("mobileDrawer")?.dataset.open === "true";
+    nav.dataset.scrolled = window.scrollY > 8 || drawerOpen ? "true" : "false";
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+function toggleMobileMenu() {
+  const btn = document.getElementById("mobileMenuBtn");
+  const drawer = document.getElementById("mobileDrawer");
+  const nav = document.getElementById("siteNav");
+  if (!btn || !drawer) return;
+  const open = drawer.dataset.open !== "true";
+  drawer.dataset.open = open ? "true" : "false";
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (nav) nav.dataset.scrolled = window.scrollY > 8 || open ? "true" : "false";
+}
+
+function closeMobileMenu() {
+  const btn = document.getElementById("mobileMenuBtn");
+  const drawer = document.getElementById("mobileDrawer");
+  if (!btn || !drawer) return;
+  drawer.dataset.open = "false";
+  btn.setAttribute("aria-expanded", "false");
+}
+
+function initScrollReveal() {
+  if (typeof IntersectionObserver === "undefined") return;
+  const items = Array.from(document.querySelectorAll("[data-rv]"));
+  const below = items.filter((n) => n.getBoundingClientRect().top > window.innerHeight * 0.92);
+  below.forEach((n) => n.classList.add("lml-pre"));
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("lml-rv");
+        entry.target.classList.remove("lml-pre");
+        io.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px" }
+  );
+  below.forEach((n) => io.observe(n));
+}
+
+function initUseCaseTabs() {
+  const wrap = document.getElementById("ucWrap");
+  if (!wrap) return;
+  wrap.addEventListener("pointerenter", () => (wrap.dataset.paused = "true"));
+  wrap.addEventListener("pointerleave", () => (wrap.dataset.paused = "false"));
+  wrap.querySelectorAll(".lml-tabbar").forEach((bar, idx) => {
+    bar.addEventListener("animationend", () => {
+      if (activeUseCase === idx) selectUseCase((idx + 1) % 3);
+    });
+  });
+}
+
+function selectUseCase(index) {
+  activeUseCase = index;
+  document.querySelectorAll(".lml-tab").forEach((tab, idx) => {
+    tab.setAttribute("aria-selected", idx === index ? "true" : "false");
+  });
+  document.querySelectorAll(".lml-card[data-panel]").forEach((card, idx) => {
+    card.dataset.on = idx === index ? "true" : "false";
+  });
+}
+
+function toggleFaq(btn) {
+  const expanded = btn.getAttribute("aria-expanded") === "true";
+  document.querySelectorAll(".lml-q").forEach((other) => {
+    other.setAttribute("aria-expanded", "false");
+    const panel = other.closest(".lml-qa")?.querySelector(".lml-a");
+    if (panel) panel.dataset.open = "false";
+  });
+  if (!expanded) {
+    btn.setAttribute("aria-expanded", "true");
+    const panel = btn.closest(".lml-qa")?.querySelector(".lml-a");
+    if (panel) panel.dataset.open = "true";
+  }
+}
+
+function toggleStrictPreview() {
+  const sw = document.getElementById("strictPreviewSwitch");
+  const lbl = document.getElementById("strictPreviewLabel");
+  if (!sw || !lbl) return;
+  const next = sw.getAttribute("aria-checked") !== "true";
+  sw.setAttribute("aria-checked", next ? "true" : "false");
+  lbl.textContent = next ? "Katı Mod · açık" : "Katı Mod · kapalı";
 }
 
 function renderHeroSwatches(containerId, slot) {
@@ -122,21 +221,23 @@ function selectHeroColor(slot, color, updateStage = false) {
 function setHeroPlan(plan) {
   activeOrderPlan = plan;
   const isDuo = plan === "duo";
-  document.getElementById("heroQty1").classList.toggle("active", !isDuo);
-  document.getElementById("heroQty2").classList.toggle("active", isDuo);
+  document.getElementById("heroQty1")?.setAttribute("aria-pressed", !isDuo ? "true" : "false");
+  document.getElementById("heroQty2")?.setAttribute("aria-pressed", isDuo ? "true" : "false");
 
-  document.getElementById("heroColor1Title").textContent = isDuo ? "1. Renk" : "Renk";
-  document.getElementById("heroColor2Block").classList.toggle("hidden", !isDuo);
+  const title1 = document.getElementById("heroColor1Title");
+  if (title1) title1.textContent = isDuo ? "1. Renk" : "Renk";
+  document.getElementById("heroColor2Block")?.classList.toggle("hidden", !isDuo);
 
   document.getElementById("heroPrice").textContent = isDuo ? "899 TL" : "499 TL";
   document.getElementById("heroPriceNote").textContent = isDuo
-    ? "2 adet, tanesi 449 TL"
-    : "Tek seferlik ödeme, abonelik yok";
+    ? "2 adet, tanesi 449 TL. İki farklı renk seçebilirsin."
+    : "Tek seferlik ödeme, aylık abonelik yok.";
 
+  const ctaText = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
   const buyBtn = document.getElementById("heroBuyBtn");
   const navBtn = document.getElementById("navCtaBtn");
-  if (buyBtn) buyBtn.textContent = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
-  if (navBtn) navBtn.textContent = isDuo ? "Ön Sipariş — 899 TL" : "Ön Sipariş — 499 TL";
+  if (buyBtn) buyBtn.textContent = ctaText;
+  if (navBtn) navBtn.textContent = ctaText;
 
   if (isDuo) {
     showHeroDuoStage(2);
@@ -160,6 +261,7 @@ function updateStickyBar() {
 
 function renderModalSwatches(containerId, slot) {
   const container = document.getElementById(containerId);
+  if (!container) return;
   container.innerHTML = "";
   COLORS.forEach((c) => {
     const isActive = (slot === 1 ? orderColor1.id : orderColor2.id) === c.id;
@@ -306,7 +408,7 @@ async function submitOrder(e) {
 
 function initStickyMobileBar() {
   const stickyBar = document.getElementById("mobileStickyBar");
-  const hero = document.getElementById("heroSection");
+  const hero = document.getElementById("top");
   if (!stickyBar || !hero) return;
   const onScroll = () => {
     const show = hero.getBoundingClientRect().bottom < 80;
