@@ -125,19 +125,18 @@ function setHeroPlan(plan) {
   document.getElementById("heroQty1").classList.toggle("active", !isDuo);
   document.getElementById("heroQty2").classList.toggle("active", isDuo);
 
-  document.getElementById("heroColor1Title").textContent = isDuo ? "1. Renk" : "Renk Seç";
+  document.getElementById("heroColor1Title").textContent = isDuo ? "1. Renk" : "Renk";
   document.getElementById("heroColor2Block").classList.toggle("hidden", !isDuo);
 
   document.getElementById("heroPrice").textContent = isDuo ? "899 TL" : "499 TL";
   document.getElementById("heroPriceNote").textContent = isDuo
     ? "2 adet, tanesi 449 TL"
-    : "Tek seferlik, abonelik yok";
+    : "Tek seferlik ödeme, abonelik yok";
 
-  const ctaText = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
   const buyBtn = document.getElementById("heroBuyBtn");
   const navBtn = document.getElementById("navCtaBtn");
-  if (buyBtn) buyBtn.textContent = ctaText;
-  if (navBtn) navBtn.textContent = ctaText;
+  if (buyBtn) buyBtn.textContent = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
+  if (navBtn) navBtn.textContent = isDuo ? "Ön Sipariş — 899 TL" : "Ön Sipariş — 499 TL";
 
   if (isDuo) {
     showHeroDuoStage(2);

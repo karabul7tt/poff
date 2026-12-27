@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>poff — Dokun. Kilitlensin.</title>
+  <title>poff — Fiziksel Odak Bloğu</title>
   <meta name="description" content="Telefonunu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Pil yok, abonelik yok. Tek seferlik 499 TL." />
   <link rel="canonical" href="https://poff.com.tr/" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -13,21 +13,20 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="poff" />
   <meta property="og:url" content="https://poff.com.tr/" />
-  <meta property="og:title" content="poff — Dokun. Kilitlensin." />
-  <meta property="og:description" content="Fiziksel odak bloğu. Pil yok, abonelik yok. Tek seferlik 499 TL." />
+  <meta property="og:title" content="poff — Fiziksel Odak Bloğu" />
+  <meta property="og:description" content="Telefonunu dokundur, dikkat dağıtan uygulamalar kilitlensin. Tek seferlik 499 TL." />
   <meta property="og:image" content="https://poff.com.tr/assets/poff-colors-v2.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://poff.com.tr/assets/poff-colors-v2.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <!-- Sade Editoryal Üst Bar -->
-  <div class="nav-shell">
-    <header class="pill-nav">
+  <header class="site-header">
+    <div class="container header-inner">
       <a href="#" class="brand-wordmark" aria-label="poff">
         <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
@@ -36,32 +35,32 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#vitrin">Görseller</a>
+        <a href="#nasil">Nasıl Çalışır</a>
         <a href="#sss">SSS</a>
       </nav>
 
-      <button type="button" class="nav-cta-pill" id="navCtaBtn" onclick="openWaitlistModal()">
-        Hemen Ayırt — 499 TL
+      <button type="button" class="nav-cta" id="navCtaBtn" onclick="openWaitlistModal()">
+        Ön Sipariş — 499 TL
       </button>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main>
-    <!-- 1. SAF SATIŞ ODAKLI APPLE STORE ÜRÜN EKRANI -->
+    <!-- ÜRÜN SAYFASI -->
     <section class="pdp-hero" id="heroSection">
       <div class="container pdp-grid">
-        <!-- Sol: Ürün Galerisi -->
+        <!-- Sol: Ürün Fotoğrafları -->
         <div class="pdp-gallery">
           <div class="pdp-main-stage" id="heroMainStage">
             <img id="heroMainImg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
 
-            <!-- 2 Adet seçilince aktif olan çift model stüdyo görünümü -->
+            <!-- 2 Adet seçilince iki modeli yan yana gösterir -->
             <div class="hero-duo-stage hidden" id="heroDuoStage" aria-live="polite">
               <div class="hero-duo-card" id="heroDuoCard1">
                 <div class="hero-duo-img-wrap">
                   <img id="heroDuoImg1" src="assets/colors/black.jpg" alt="1. poff modeli" />
                 </div>
-                <span class="hero-duo-label"><em>1.</em> <strong id="heroDuoLabel1">Siyah</strong></span>
+                <span class="hero-duo-label">1. <strong id="heroDuoLabel1">Siyah</strong></span>
               </div>
 
               <span class="hero-duo-plus" aria-hidden="true">+</span>
@@ -70,63 +69,64 @@
                 <div class="hero-duo-img-wrap">
                   <img id="heroDuoImg2" src="assets/colors/white.jpg" alt="2. poff modeli" />
                 </div>
-                <span class="hero-duo-label"><em>2.</em> <strong id="heroDuoLabel2">Beyaz</strong></span>
+                <span class="hero-duo-label">2. <strong id="heroDuoLabel2">Beyaz</strong></span>
               </div>
             </div>
           </div>
-          <div class="pdp-thumbs pdp-thumbs-3" id="heroThumbs">
+
+          <div class="pdp-thumbs" id="heroThumbs">
             <button type="button" class="thumb active" data-src="assets/poff-hero.jpg" aria-label="Masa görünümü">
               <img src="assets/poff-hero.jpg" alt="" />
             </button>
             <button type="button" class="thumb" data-src="assets/poff-colors-v2.jpg" aria-label="6 renk">
               <img src="assets/poff-colors-v2.jpg" alt="" />
             </button>
-            <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında dokunma">
+            <button type="button" class="thumb" data-src="assets/poff-tap.jpg" aria-label="Buzdolabında kullanım">
               <img src="assets/poff-tap.jpg" alt="" />
             </button>
           </div>
         </div>
 
-        <!-- Sağ: Direkt Satın Alma / Ön Sipariş Kutusu -->
+        <!-- Sağ: Satın Alma Kutusu -->
         <div class="pdp-buybox">
-          <div class="pdp-top-meta">
-            <span class="pdp-tag">FİZİKSEL ODAK BLOĞU</span>
-          </div>
-
-          <h1>Dokun. <em class="accent-word">Kilitlensin.</em></h1>
-          <p class="pdp-one-liner">
-            Telefonunu dokundur, Instagram &amp; TikTok kapansın. Açmak için yerinden kalk.
-          </p>
+          <h1>poff Odak Bloğu</h1>
 
           <div class="pdp-price-line">
             <span class="pdp-price" id="heroPrice">499 TL</span>
-            <span class="pdp-price-note" id="heroPriceNote">Tek seferlik, abonelik yok</span>
+            <span class="pdp-price-note" id="heroPriceNote">Tek seferlik ödeme, abonelik yok</span>
           </div>
 
-          <!-- 1 Adet / 2 Adet Paket -->
+          <p class="pdp-desc">
+            Telefonunu dokundur, Instagram ve TikTok anında kilitlensin. Açmak için yerinden kalkıp bloğa tekrar dokun.
+          </p>
+
+          <!-- Paket Seçimi -->
           <div class="pdp-block">
+            <div class="pdp-block-head">
+              <span>Paket</span>
+            </div>
             <div class="pdp-qty-grid">
               <button type="button" class="qty-pill active" id="heroQty1" onclick="setHeroPlan('single')">
                 <strong>1 Adet</strong>
                 <span>499 TL</span>
               </button>
               <button type="button" class="qty-pill" id="heroQty2" onclick="setHeroPlan('duo')">
-                <strong>2 Adet <em class="save-badge">-100 TL</em></strong>
-                <span>899 TL, 2 renk</span>
+                <strong>2 Adet <em class="save-badge">100 TL indirim</em></strong>
+                <span>899 TL (2 renk)</span>
               </button>
             </div>
           </div>
 
-          <!-- 1. Renk Seçimi -->
+          <!-- 1. Renk -->
           <div class="pdp-block">
             <div class="pdp-block-head">
-              <span id="heroColor1Title">Renk Seç</span>
+              <span id="heroColor1Title">Renk</span>
               <strong id="heroColorLabel">Siyah</strong>
             </div>
             <div class="hero-swatches" id="heroSwatches"></div>
           </div>
 
-          <!-- 2. Renk Seçimi (2 Adet seçilince görünür) -->
+          <!-- 2. Renk (2 Adet seçilince açılır) -->
           <div class="pdp-block hidden" id="heroColor2Block">
             <div class="pdp-block-head">
               <span>2. Renk</span>
@@ -135,92 +135,79 @@
             <div class="hero-swatches" id="heroSwatches2"></div>
           </div>
 
-          <button type="button" class="btn btn-blue btn-hero-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
+          <button type="button" class="btn btn-primary btn-hero-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
             Hemen Ayırt — 499 TL
           </button>
 
-          <div class="pdp-micro-facts">
-            <span>Şimdi ödeme alınmaz</span>
-            <span>Pil ve şarj yok</span>
-            <span>Ücretsiz uygulama</span>
-          </div>
+          <ul class="pdp-notes">
+            <li>Ön siparişte şimdi ödeme alınmaz</li>
+            <li>Pil veya şarj gerektirmez, mıknatıslıdır</li>
+            <li>Ücretsiz mobil uygulama ile çalışır</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- 2. GÖRSEL VİTRİN (Sıfır Oyuncak, Sıfır Paragraf — Saf Ürün Çekiciliği) -->
-    <section class="section" id="vitrin">
-      <div class="container">
-        <div class="bento-grid">
-          <article class="bento-card bento-wide" onclick="openWaitlistModal()">
+    <!-- ÜRÜN DETAY ŞERİTLERİ -->
+    <section class="story-section" id="nasil">
+      <div class="container story-list">
+        <div class="story-row">
+          <div class="story-media">
             <img src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna telefon dokundurma" />
-            <div class="bento-scrim"></div>
-            <div class="bento-text">
-              <h2>Buzdolabına yapıştır.<br />Yatakta Reels bitti.</h2>
-            </div>
-          </article>
+          </div>
+          <div class="story-copy">
+            <h2>Buzdolabına yapıştır, yatakta Reels bitsin.</h2>
+            <p>
+              Arkası güçlü mıknatıslı olduğu için buzdolabına veya çalışma masandan uzak bir metal yüzeye sabitlenir.
+              Uygulamaları açmak için telefonla değil, fiziksel olarak yerinden kalkıp bloğa dokunman gerekir.
+            </p>
+          </div>
+        </div>
 
-          <article class="bento-card bento-square" onclick="openWaitlistModal()">
-            <img src="assets/poff-colors-v2.jpg" alt="6 gerçek poff rengi" />
-            <div class="bento-scrim light-bottom"></div>
-            <div class="bento-text dark-on-light">
-              <h3>6 gerçek renk.</h3>
-              <p>Siyah, Beyaz, Kırmızı, Pembe, Mavi, Yeşil</p>
-            </div>
-          </article>
+        <div class="story-row reverse">
+          <div class="story-media">
+            <img src="assets/poff-colors-v2.jpg" alt="6 farklı poff rengi" />
+          </div>
+          <div class="story-copy">
+            <h2>6 renk. Sıfır abonelik.</h2>
+            <p>
+              Siyah, Beyaz, Kırmızı, Pembe, Mavi ve Yeşil seçenekleriyle üretilir.
+              İçinde pasif NFC çipi bulunur; şarj etmene gerek kalmaz, bir kere alırsın ve sınırsız kullanırsın.
+            </p>
+          </div>
+        </div>
 
-          <article class="bento-card bento-app" onclick="openWaitlistModal()">
-            <div class="bento-app-top">
-              <h3>Ücretsiz<br />uygulama.</h3>
-              <p>Rengine göre tema ve Katı Mod</p>
-            </div>
-            <div class="bento-dual-phones">
-              <div class="bento-phone back-phone">
-                <img src="assets/app/app-pink.jpg" alt="poff Pembe tema" />
-              </div>
-              <div class="bento-phone front-phone">
-                <div class="bento-island"></div>
-                <img src="assets/app/app-black.jpg" alt="poff Siyah tema" />
-              </div>
-            </div>
-          </article>
+        <div class="story-row app-row">
+          <div class="story-media app-showcase">
+            <img src="assets/app/app-black.jpg" alt="poff uygulama ekranı siyah tema" />
+            <img src="assets/app/app-pink.jpg" alt="poff uygulama ekranı pembe tema" />
+          </div>
+          <div class="story-copy">
+            <h2>Bloğunun rengine göre şekillenen uygulama.</h2>
+            <p>
+              Kilitlenecek uygulamaları tek dokunuşla seçersin. Ders, İş veya Uyku modları oluşturabilir,
+              istersen Katı Mod ile kilitliyken uygulamaların silinmesini de kapatabilirsin.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. VURUCU KAPANIŞ BANDI -->
-    <section class="keynote-band">
-      <div class="container">
-        <div class="keynote-hook">
-          <span class="strike-line">“5 dk bakıp çalışacağım.”</span>
-          <h2>Artık bitti.</h2>
+    <!-- SADE KAPANIŞ BANDI -->
+    <section class="closing-band">
+      <div class="container closing-inner">
+        <div>
+          <h2>İlk partide yerini ayırt.</h2>
+          <p>Şimdi ödeme alınmaz. Kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
         </div>
-
-        <div class="keynote-stats">
-          <div class="k-stat">
-            <strong>0 TL</strong>
-            <span>Aylık abonelik</span>
-          </div>
-          <div class="k-stat">
-            <strong>0</strong>
-            <span>Pil veya şarj</span>
-          </div>
-          <div class="k-stat">
-            <strong>1 sn</strong>
-            <span>Dokun &amp; kilitle</span>
-          </div>
-        </div>
-
-        <div class="keynote-cta">
-          <button type="button" class="btn btn-white btn-lg" onclick="openWaitlistModal()">
-            Rengini Şimdi Ayırt — 499 TL
-          </button>
-        </div>
+        <button type="button" class="btn btn-light btn-lg" onclick="openWaitlistModal()">
+          Rengini Seç — 499 TL
+        </button>
       </div>
     </section>
 
-    <!-- 4. SADECE 3 NET SORU -->
-    <section class="section faq-section" id="sss">
+    <!-- SSS -->
+    <section class="faq-section" id="sss">
       <div class="container faq-wrap">
         <h2 class="faq-title">Sıkça Sorulanlar</h2>
 
@@ -258,12 +245,12 @@
       <strong id="stickyTitle">poff — Siyah</strong>
       <span id="stickyPrice">499 TL</span>
     </div>
-    <button type="button" class="btn btn-blue sticky-btn" onclick="openWaitlistModal()">
+    <button type="button" class="btn btn-primary sticky-btn" onclick="openWaitlistModal()">
       Hemen Ayırt
     </button>
   </div>
 
-  <!-- CANLI ÖNİZLEMELİ ÖN SİPARİŞ MODALI -->
+  <!-- ÖN SİPARİŞ MODALI -->
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
     <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" onclick="closeOrderModal()" aria-label="Kapat">×</button>
@@ -294,7 +281,7 @@
 
         <div class="preorder-form-pane">
           <h3 id="modalTitle">Ön Sipariş Ayırt</h3>
-          <p class="modal-sub">20 saniyede rengini ayırt, üyelik yok.</p>
+          <p class="modal-sub">Rengini seç, kargoya hazır olduğunda sana ulaşalım.</p>
 
           <form id="orderForm" onsubmit="submitOrder(event)">
             <div class="field">
@@ -341,7 +328,7 @@
               <input id="customerContact" name="contact" type="text" placeholder="ornek@mail.com veya 05XX..." required />
             </div>
 
-            <button type="submit" class="btn btn-blue btn-block btn-lg" id="submitBtn">
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
               Ön Sipariş Ayırt
             </button>
           </form>
@@ -350,13 +337,13 @@
 
       <div id="orderSuccessWrap" class="hidden success-box">
         <div class="success-icon">✓</div>
-        <h3>Ön Siparişin Alındı!</h3>
+        <h3>Ön Siparişin Alındı</h3>
         <p id="successSummary"></p>
         <button type="button" class="btn btn-dark btn-block" onclick="closeOrderModal()">Tamam</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
