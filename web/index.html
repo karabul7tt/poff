@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>poff — Dokun. Zamanını geri al.</title>
-  <meta name="description" content="iPhone'unu poff'a dokundur, dikkat dağıtan uygulamalar anında kapansın. Açmak için yerinden kalkıp tekrar dokundur." />
+  <meta name="description" content="iPhone'unu fiziksel poff bloğuna dokundur, dikkat dağıtan uygulamalar anında kilitlensin. Pil yok, şarj yok, abonelik yok. İlk parti ön sipariş 499 TL." />
   <link rel="canonical" href="https://poff.com.tr/" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="poff" />
   <meta property="og:url" content="https://poff.com.tr/" />
-  <meta property="og:title" content="poff — Dokun. Telefonun sustu." />
-  <meta property="og:description" content="iPhone'unu fiziksel poff bloğuna dokundur, dikkat dağıtan uygulamalar anında kilitlensin." />
+  <meta property="og:title" content="poff — Dokun. Kilitlensin. Zamanını geri al." />
+  <meta property="og:description" content="iPhone'unu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Tek seferlik 499 TL, abonelik yok." />
   <meta property="og:image" content="https://poff.com.tr/assets/poff-colors.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://poff.com.tr/assets/poff-colors.jpg" />
@@ -38,6 +38,7 @@
       <nav class="nav-links">
         <a href="#urunler">Tasarım</a>
         <a href="#nasil-calisir">Nasıl Çalışır?</a>
+        <a href="#uygulama">Uygulama</a>
         <a href="#fiyatlar">Ön Sipariş</a>
         <a href="#sss">SSS</a>
       </nav>
@@ -49,8 +50,8 @@
   </div>
 
   <main>
-    <!-- HERO (Sade, nefes alan, sıfır promosyon kalabalığı) -->
-    <section class="hero">
+    <!-- HERO (Sade, yüksek etkili, net fiyat) -->
+    <section class="hero" id="heroSection">
       <div class="container">
         <div class="hero-copy">
           <h1>Dokun. <span class="blue">poff.</span><br />Zamanını geri al.</h1>
@@ -59,24 +60,35 @@
             Açmak için yerinden kalkıp tekrar dokundurman gerekir.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-blue btn-lg" onclick="openWaitlistModal('single')">Ön Sipariş Ayırt</button>
-            <a href="#nasil-calisir" class="btn btn-ghost btn-lg">Nasıl çalışır?</a>
+            <button type="button" class="btn btn-blue btn-lg" onclick="openWaitlistModal('single')">
+              Ön Sipariş Ayırt — 499 TL
+            </button>
+            <a href="#nasil-calisir" class="btn btn-ghost btn-lg">Canlı Dene</a>
+          </div>
+          <div class="hero-trust-row">
+            <span>Pil yok</span>
+            <span class="dot">•</span>
+            <span>Şarj yok</span>
+            <span class="dot">•</span>
+            <span>Abonelik yok</span>
+            <span class="dot">•</span>
+            <span>Ücretsiz iOS Uygulaması</span>
           </div>
         </div>
 
         <!-- Geniş Editoryal Hero Görseli -->
-        <div class="hero-showcase">
+        <div class="hero-showcase reveal">
           <img src="assets/poff-hero.jpg" alt="Masa üstünde mat siyah poff fiziksel odak bloğu" />
         </div>
       </div>
     </section>
 
-    <!-- TASARIM & RENKLER (getbrick.com 2 kartlı vitrin) -->
+    <!-- TASARIM & RENKLER -->
     <section class="section" id="urunler">
       <div class="container">
         <h2 class="section-title left">Tasarım</h2>
         <div class="product-showcase-grid">
-          <article class="showcase-card" onclick="openWaitlistModal('single')">
+          <article class="showcase-card reveal" onclick="openWaitlistModal('single')">
             <img src="assets/poff-colors.jpg" alt="poff 6 mat renk seçeneği" />
             <div class="showcase-scrim"></div>
             <div class="showcase-overlay">
@@ -85,36 +97,36 @@
             </div>
           </article>
 
-          <article class="showcase-card" onclick="openWaitlistModal('single')">
+          <article class="showcase-card reveal" onclick="openWaitlistModal('single')">
             <img src="assets/poff-front-back.jpg" alt="poff ön ve arka yüz detayı" />
             <div class="showcase-scrim"></div>
             <div class="showcase-overlay">
-              <h3>Ön &amp; Arka Detay</h3>
-              <p>50 × 50 × 15 mm, ~90g tok ağırlık ve güçlü mıknatıs.</p>
+              <h3>Minimal &amp; Mıknatıslı</h3>
+              <p>50 × 50 × 8,5 mm mat gövde, güçlü neodyum mıknatıs ve kaydırmaz taban.</p>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- NASIL ÇALIŞIR? (Etkileşimli Canlı Demo) -->
+    <!-- NASIL ÇALIŞIR? (Canlı Sayaçlı Etkileşimli Demo) -->
     <section class="section section-soft" id="nasil-calisir">
       <div class="container">
         <div class="center-head">
           <h2 class="section-title">Nasıl çalışır?</h2>
-          <p class="section-sub">Aşağıdaki bloğa dokunup iPhone’unda ne olduğunu canlı dene.</p>
+          <p class="section-sub">Aşağıdaki bloğa tıkla — iPhone’unda ne olduğunu canlı gör.</p>
 
           <div class="mode-pill-switch" role="tablist">
             <button type="button" class="pill-tab active" id="tabFocus" onclick="setDemoScenario('focus')">
-              Çalışma
+              Ders &amp; Çalışma
             </button>
             <button type="button" class="pill-tab" id="tabNight" onclick="setDemoScenario('night')">
-              Uyku
+              Uyku Modu
             </button>
           </div>
         </div>
 
-        <div class="demo-panel">
+        <div class="demo-panel reveal">
           <div class="demo-left">
             <div class="demo-top-row">
               <span class="demo-status-pill" id="demoStatusPill">BLOĞA DOKUN</span>
@@ -122,25 +134,29 @@
             </div>
 
             <div class="demo-stage">
-              <button
-                type="button"
-                class="poff-physical"
-                id="poffVisual"
-                onclick="toggleDemoLock()"
-                aria-label="poff kilitleme demosunu dene"
-              >
-                <span class="corner-arc tl"></span>
-                <span class="corner-arc tr"></span>
-                <span class="corner-arc bl"></span>
-                <span class="corner-arc br"></span>
-                <span class="poff-debossed">poff</span>
-                <span class="poff-tap-caption" id="poffTapCaption">Dokun</span>
-              </button>
+              <div class="poff-tap-wrapper">
+                <span class="nfc-ripple" id="nfcRipple"></span>
+                <button
+                  type="button"
+                  class="poff-physical"
+                  id="poffVisual"
+                  onclick="toggleDemoLock()"
+                  aria-label="poff kilitleme demosunu dene"
+                >
+                  <span class="corner-arc tl"></span>
+                  <span class="corner-arc tr"></span>
+                  <span class="corner-arc bl"></span>
+                  <span class="corner-arc br"></span>
+                  <span class="poff-debossed">poff</span>
+                  <span class="poff-tap-caption" id="poffTapCaption">Dokun</span>
+                </button>
+              </div>
 
               <div class="demo-phone" id="demoPhone">
                 <div class="phone-island"></div>
-                <div class="phone-mode-name" id="phoneModeTitle">Çalışma Modu</div>
-                <div class="phone-badge" id="phoneStateBadge">Açık</div>
+                <div class="phone-mode-name" id="phoneModeTitle">Ders &amp; Çalışma</div>
+                <div class="phone-badge" id="phoneStateBadge">Serbest Mod</div>
+                <div class="phone-live-timer hidden" id="phoneLiveTimer">00:00:00</div>
                 <div class="phone-apps" id="phoneAppsList"></div>
               </div>
             </div>
@@ -155,22 +171,22 @@
             <div class="step-item">
               <span class="step-num">1</span>
               <div>
-                <h4>Uygulamaları seç</h4>
-                <p>iPhone uygulamasından sadece dikkatini dağıtanları işaretle. Aramalar ve mesajlar açık kalsın.</p>
+                <h4>Uygulamalarını seç</h4>
+                <p>iPhone uygulamasından sadece dikkatini dağıtanları işaretle. Aramalar ve WhatsApp açık kalsın.</p>
               </div>
             </div>
             <div class="step-item">
               <span class="step-num">2</span>
               <div>
                 <h4>poff’a dokundur</h4>
-                <p>Seçtiğin uygulamalar sistem düzeyinde kilitlenir — "15 dakika daha" tuşu yoktur.</p>
+                <p>Seçtiğin uygulamalar Apple Ekran Süresi ile kilitlenir — "15 dakika daha" tuşu yoktur.</p>
               </div>
             </div>
             <div class="step-item">
               <span class="step-num">3</span>
               <div>
                 <h4>Açmak için ayağa kalk</h4>
-                <p>Tekrar erişmek için bloğun yanına gidip dokundurman gerekir. Dürtüsel kaydırma biter.</p>
+                <p>Tekrar erişmek için bloğun yanına gidip dokundurman gerekir. Dürtüsel kaydırma anında biter.</p>
               </div>
             </div>
           </div>
@@ -178,10 +194,66 @@
       </div>
     </section>
 
-    <!-- GERÇEK HAYAT (Tekrar etmeyen net farklar) -->
+    <!-- YENİ: GERÇEK iOS UYGULAMASI VİTRİNİ (6 RENK = 6 TAM TEMA) -->
+    <section class="section app-showcase-section" id="uygulama">
+      <div class="container">
+        <div class="app-showcase-card reveal" id="appShowcaseCard">
+          <div class="app-showcase-glow" id="appShowcaseGlow"></div>
+
+          <div class="app-showcase-copy">
+            <span class="app-eyebrow">ÜCRETSİZ iOS UYGULAMASI</span>
+            <h2>Rengini seç,<br />tüm uygulama dönüşsün.</h2>
+            <p>
+              <strong>poff</strong> uygulaması seçtiğin fiziksel blok rengine göre tüm ekran temasını anında uyarlar.
+              Modlarını kur, hatırlatma saatini belirle, odak süreni takip et.
+            </p>
+
+            <div class="app-theme-picker">
+              <div class="app-theme-head">
+                <span>Uygulama temasını canlı dene:</span>
+                <strong id="appShowcaseColorLabel">Siyah</strong>
+              </div>
+              <div class="app-swatches" id="appThemeSwatches"></div>
+            </div>
+
+            <div class="app-feature-mini-grid">
+              <div class="app-mini-feat">
+                <strong>Özel Kilit Ekranı</strong>
+                <span>Kilitli uygulamalarda “poff aktif” ekranı çıkar.</span>
+              </div>
+              <div class="app-mini-feat">
+                <strong>Katı Mod</strong>
+                <span>Kilitliyken uygulamayı silerek kaçışı engeller.</span>
+              </div>
+              <div class="app-mini-feat">
+                <strong>%100 Gizlilik</strong>
+                <span>Hiçbir verin sunucuya gitmez, sadece iPhone’unda kalır.</span>
+              </div>
+              <div class="app-mini-feat">
+                <strong>5 Acil Açma Hakkı</strong>
+                <span>Bloğunu evde unutursan kilitli kalmazsın.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-showcase-visual">
+            <div class="showcase-phone-frame">
+              <div class="showcase-phone-island"></div>
+              <img id="appShowcaseImg" src="assets/app/app-black.jpg" alt="poff iOS uygulaması canlı ekran görüntüsü" />
+            </div>
+            <div class="showcase-mini-block">
+              <img id="appShowcaseBlockImg" src="assets/colors/black.jpg" alt="Seçili poff bloğu" />
+              <span id="appShowcaseBlockLabel">poff Siyah</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GERÇEK HAYAT + 3 KULLANIM SENARYOSU -->
     <section class="section">
       <div class="container">
-        <div class="lifestyle-grid">
+        <div class="lifestyle-grid reveal">
           <div class="lifestyle-media">
             <img src="assets/poff-tap.jpg" alt="Buzdolabındaki beyaz poff'a iPhone dokundurma" />
           </div>
@@ -192,9 +264,62 @@
               <strong>poff</strong>’u mutfaktaki buzdolabına yapıştırdığında yataktan kalkmadan sosyal medyaya dönemezsin.
             </p>
             <ul class="check-list">
-              <li>Pil, şarj veya Bluetooth gerektirmez</li>
+              <li>Pil, şarj veya Bluetooth gerektirmez — ömür boyu çalışır</li>
               <li>Kilit aktifken uygulama silinmeye karşı korumalıdır</li>
-              <li>Yumuşak kaydırmaz alt tamponları buzdolabını çizmez</li>
+              <li>Kaydırmaz yumuşak alt tabanı buzdolabını ve masayı çizmez</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="usecases-grid reveal">
+          <div class="usecase-card">
+            <span class="usecase-tag">YKS &amp; ÜNİVERSİTE</span>
+            <h4>“5 dk bakacağım” yalanına son</h4>
+            <p>poff’u koridora veya kapıya bırak. Çalışmaya başlarken dokundur — deneme ve ders bitene kadar elin telefona gitmesin.</p>
+          </div>
+          <div class="usecase-card">
+            <span class="usecase-tag">GECE &amp; UYKU</span>
+            <h4>Yatakta 2 saat Reels bitti</h4>
+            <p>Yatmadan önce buzdolabındaki poff’a dokundur. Gece Reels açmak için sıcak yataktan kalkıp mutfağa gitmeye üşendiğin an kazandın.</p>
+          </div>
+          <div class="usecase-card">
+            <span class="usecase-tag">DERİN ÇALIŞMA</span>
+            <h4>Bildirim değil, gerçek odak</h4>
+            <p>Sadece sosyal medyayı kilitle; aramalar, WhatsApp ve iş uygulamaların açık kalsın. Günde 2+ saatini geri kazan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YENİ: NEDEN UYGULAMA DEĞİL, POFF? (KARŞILAŞTIRMA) -->
+    <section class="section section-soft">
+      <div class="container">
+        <div class="center-head">
+          <h2 class="section-title">Neden uygulama değil, <span class="blue">poff</span>?</h2>
+          <p class="section-sub">Telefondaki yazılımsal kısıtlamaları 2 saniyede geçebilirsin. Fiziksel sınırı geçemezsin.</p>
+        </div>
+
+        <div class="compare-grid reveal">
+          <div class="compare-card muted-card">
+            <h3>Klasik Ekran Süresi Uygulamaları</h3>
+            <ul class="compare-list bad">
+              <li>“15 dk daha ertele” tuşuna basıp anında geçersin</li>
+              <li>Her ay düzenli abonelik ücreti ister</li>
+              <li>Kilit açma tuşu her zaman parmağının ucundadır</li>
+              <li>2 gün sonra sinirlenip uygulamayı silersin</li>
+            </ul>
+          </div>
+
+          <div class="compare-card winner-card">
+            <div class="winner-head">
+              <h3>poff Fiziksel Odak Bloğu</h3>
+              <span class="winner-badge">TEK SEFERLİK</span>
+            </div>
+            <ul class="compare-list good">
+              <li>Bloğa fiziksel olarak dokunmadan kilit açılmaz</li>
+              <li>Aylık abonelik yok — tek seferlik <strong>499 TL</strong></li>
+              <li>Pil yok, şarj derdi yok, ömür boyu çalışır</li>
+              <li>Katı Mod ile kilitliyken uygulama silinemez</li>
             </ul>
           </div>
         </div>
@@ -202,14 +327,14 @@
     </section>
 
     <!-- ÖN SİPARİŞ -->
-    <section class="section section-soft" id="fiyatlar">
+    <section class="section" id="fiyatlar">
       <div class="container">
         <div class="center-head">
           <h2 class="section-title">Ön Sipariş</h2>
-          <p class="section-sub">Aylık abonelik yok. iPhone uygulaması ücretsiz. Şimdi ödeme alınmaz, ürün hazır olduğunda onay alıp gönderiyoruz.</p>
+          <p class="section-sub">Aylık abonelik yok. iPhone uygulaması ücretsiz. Şimdi ödeme alınmaz — kargoya hazır olduğunda onay alıp gönderiyoruz.</p>
         </div>
 
-        <div class="pricing-grid">
+        <div class="pricing-grid reveal">
           <div class="price-card">
             <div class="price-head">
               <h3>1 Adet</h3>
@@ -220,11 +345,12 @@
             </div>
             <ul class="price-list">
               <li>1 adet poff (6 renkten dilediğin)</li>
-              <li>Ücretsiz iPhone uygulaması</li>
-              <li>Sınırsız odak modu ve istatistik</li>
+              <li>Ücretsiz iPhone uygulaması (6 tam tema)</li>
+              <li>Sınırsız odak modu ve hatırlatma programı</li>
+              <li>Pil yok, şarj yok, aylık abonelik yok</li>
             </ul>
             <button type="button" class="btn btn-dark btn-block" onclick="openWaitlistModal('single')">
-              1 Adet Ön Sipariş
+              1 Adet Ön Sipariş Ayırt
             </button>
           </div>
 
@@ -240,11 +366,12 @@
             </div>
             <ul class="price-list">
               <li>2 adet poff (2 ayrı renk seçimi)</li>
-              <li>Tek kargo &amp; öncelikli gönderim</li>
-              <li>Ücretsiz iPhone uygulaması</li>
+              <li>Tek kargo &amp; ilk partide öncelikli gönderim</li>
+              <li>Ücretsiz iPhone uygulaması (6 tam tema)</li>
+              <li>Pil yok, şarj yok, aylık abonelik yok</li>
             </ul>
             <button type="button" class="btn btn-blue btn-block" onclick="openWaitlistModal('duo')">
-              2 Adet Ön Sipariş
+              2 Adet Ön Sipariş Ayırt
             </button>
           </div>
         </div>
@@ -252,7 +379,7 @@
     </section>
 
     <!-- SSS -->
-    <section class="section" id="sss">
+    <section class="section section-soft" id="sss">
       <div class="container faq-wrap">
         <div class="center-head">
           <h2 class="section-title">Sıkça Sorulan Sorular</h2>
@@ -263,12 +390,20 @@
           <p>Hayır. Uygulama içinde 5 adet acil kilit açma hakkı bulunur (dürtüsel açmayı engellemek için 3 saniye basılı tutma gerektirir).</p>
         </details>
         <details class="faq-item">
-          <summary>Hangi telefonlarla uyumlu?</summary>
-          <p>İlk sürüm iOS 17 ve üzeri NFC destekli tüm iPhone’larla (iPhone XS ve sonrası) tam uyumludur.</p>
+          <summary>Pil veya şarj gerekiyor mu?</summary>
+          <p>Hayır. poff tamamen pasif, şifreli NFC teknolojisiyle çalışır. Pil bitmez, şarj kablosu gerekmez, yıllarca tek dokunuşla çalışır.</p>
         </details>
         <details class="faq-item">
-          <summary>Ne zaman satışa çıkacak?</summary>
-          <p>İlk parti üretim ve iOS uygulaması son aşamada. Bekleme listesine katılanlara satış açıldığı an öncelikli erişim verilecek.</p>
+          <summary>Hangi telefonlarla uyumlu?</summary>
+          <p>İlk sürüm iOS 17 ve üzeri NFC destekli tüm iPhone’larla (iPhone XS ve sonrası) tam uyumludur. Android sürümü talep sırasına göre geliştirilmektedir.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Ön sipariş verince şimdi kartımdan para çekilir mi?</summary>
+          <p>Hayır. Ön sipariş formunda ödeme alınmaz. Rengini ve adedini ayırtmış olursun; ilk parti kargoya hazır olduğunda sana ulaşıp onayını aldıktan sonra gönderim yapılır.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Aramalarım veya WhatsApp mesajlarım da kapanır mı?</summary>
+          <p>Hayır. Hangi uygulamaların kilitleneceğini sen seçersin. Sadece Instagram, TikTok, X veya YouTube’u kilitleyip aramaları, haritaları ve WhatsApp’ı tamamen açık bırakabilirsin.</p>
         </details>
       </div>
     </section>
@@ -285,6 +420,17 @@
       <p>© 2026 poff.com.tr • <a href="/gizlilik" class="footer-link">Gizlilik</a> • <a href="/destek" class="footer-link">Destek</a></p>
     </div>
   </footer>
+
+  <!-- MOBİL YAPIŞKAN ÖN SİPARİŞ BARI (TikTok/Reels Mobil Trafiği İçin) -->
+  <div class="mobile-sticky-bar" id="mobileStickyBar" aria-hidden="true">
+    <div class="sticky-info">
+      <strong>poff Odak Bloğu</strong>
+      <span>499 TL • Abonelik yok</span>
+    </div>
+    <button type="button" class="btn btn-blue sticky-btn" onclick="openWaitlistModal('single')">
+      Ön Sipariş
+    </button>
+  </div>
 
   <!-- CANLI ÖNİZLEMELİ ÖN SİPARİŞ MODALI -->
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
