@@ -130,8 +130,8 @@ function setHeroPlan(plan) {
 
   document.getElementById("heroPrice").textContent = isDuo ? "899 TL" : "499 TL";
   document.getElementById("heroPriceNote").textContent = isDuo
-    ? "2 adet • Tanesi 449 TL"
-    : "Tek seferlik • Abonelik yok";
+    ? "2 adet, tanesi 449 TL"
+    : "Tek seferlik, abonelik yok";
 
   const ctaText = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
   const buyBtn = document.getElementById("heroBuyBtn");
@@ -155,7 +155,7 @@ function updateStickyBar() {
   const isDuo = activeOrderPlan === "duo";
   const t = document.getElementById("stickyTitle");
   const p = document.getElementById("stickyPrice");
-  if (t) t.textContent = isDuo ? `2× poff (${orderColor1.name} + ${orderColor2.name})` : `poff • ${orderColor1.name}`;
+  if (t) t.textContent = isDuo ? `2× poff (${orderColor1.name} + ${orderColor2.name})` : `poff — ${orderColor1.name}`;
   if (p) p.textContent = isDuo ? "899 TL" : "499 TL";
 }
 
