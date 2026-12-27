@@ -22,15 +22,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
-  <div class="lml-root" id="lmlRoot">
-    <!-- 1. STICKY NAV (Lilac Meadow düzeni) -->
+  <div class="lml-root" id="lmlRoot" data-intro="play">
+    <!-- 1. STICKY NAV -->
     <header class="lml-nav" id="siteNav" data-scrolled="false">
       <div class="lml-wrap">
         <div class="lml-navin">
           <a href="#top" class="lml-brand" aria-label="poff">
+            <svg viewBox="-12 -12 24 24" width="18" height="18" class="lml-svg brand-spark" aria-hidden="true">
+              <path d="M0 -11C1.1 -3.2 3.2 -1.1 11 0C3.2 1.1 1.1 3.2 0 11C-1.1 3.2 -3.2 1.1 -11 0C-3.2 -1.1 -1.1 -3.2 0 -11Z" fill="currentColor" />
+            </svg>
             <span class="poff-mark">
               <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
@@ -40,10 +43,10 @@
           </a>
 
           <nav class="lml-links" aria-label="Ana menü">
-            <a href="#siparis" class="lml-link">Sipariş</a>
-            <a href="#ozellikler" class="lml-link">Özellikler</a>
-            <a href="#kullanim" class="lml-link">Kullanım</a>
-            <a href="#sss" class="lml-link">SSS</a>
+            <a href="#siparis" class="lml-link" data-nav="siparis">Sipariş</a>
+            <a href="#ozellikler" class="lml-link" data-nav="ozellikler">Özellikler</a>
+            <a href="#kullanim" class="lml-link" data-nav="kullanim">Kullanım</a>
+            <a href="#sss" class="lml-link" data-nav="sss">SSS</a>
           </nav>
 
           <div class="lml-navend">
@@ -67,14 +70,67 @@
     </header>
 
     <main>
-      <!-- 2. FRAMED HERO STAGE -->
+      <!-- 2. ANIMASYONLU PARALLAX HERO SAHNESİ (3 katmanlı boyalı çayır + havada süzülen 2 etkileşimli poff bloğu + parıltı) -->
       <section class="lml-hero lml-sec" id="top" data-sec="top">
         <div class="lml-wrap">
           <div class="lml-stage" id="heroStage">
-            <img class="lml-heroimg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
-            <div class="lml-heroscrim"></div>
+            <canvas class="lml-canvas lml-layer lml-l0" data-meadow="hero0" data-seed="11" aria-hidden="true"></canvas>
+            <canvas class="lml-canvas lml-layer lml-l1" data-meadow="hero1" data-seed="23" aria-hidden="true"></canvas>
+
+            <!-- Etkileşimli 3D poff Blokları (Tıklayınca döner) -->
+            <div class="lml-coins" aria-label="Etkileşimli poff blokları">
+              <button type="button" class="lml-coin lml-coin--a" data-toast="Instagram kilitlendi" onclick="flipHeroBlock(this)" aria-label="Lacivert poff bloğunu çevir">
+                <span class="lml-coinbody">
+                  <svg viewBox="0 0 180 180" class="lml-svg poff-3d-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="blkA-face" x1="0.1" y1="0" x2="0.9" y2="1">
+                        <stop offset="0%" stop-color="#4e6592"/>
+                        <stop offset="48%" stop-color="#384B70"/>
+                        <stop offset="100%" stop-color="#22304b"/>
+                      </linearGradient>
+                      <linearGradient id="blkA-side" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#24324e"/>
+                        <stop offset="100%" stop-color="#141c2d"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="26" y="34" width="132" height="132" rx="30" fill="url(#blkA-side)"/>
+                    <rect x="18" y="20" width="132" height="132" rx="30" fill="url(#blkA-face)" stroke="rgba(252,250,238,0.38)" stroke-width="1.5"/>
+                    <rect x="30" y="32" width="108" height="108" rx="22" fill="none" stroke="rgba(252,250,238,0.18)" stroke-width="2" stroke-dasharray="68 24"/>
+                    <text x="84" y="96" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="34" letter-spacing="-1.6" fill="#FCFAEE" opacity="0.94">poff</text>
+                  </svg>
+                </span>
+              </button>
+
+              <button type="button" class="lml-coin lml-coin--b" data-toast="TikTok kilitlendi" onclick="flipHeroBlock(this)" aria-label="Kırmızı poff bloğunu çevir">
+                <span class="lml-coinbody">
+                  <svg viewBox="0 0 180 180" class="lml-svg poff-3d-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="blkB-face" x1="0.1" y1="0" x2="0.9" y2="1">
+                        <stop offset="0%" stop-color="#d41e3b"/>
+                        <stop offset="52%" stop-color="#B8001F"/>
+                        <stop offset="100%" stop-color="#7c0014"/>
+                      </linearGradient>
+                      <linearGradient id="blkB-side" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#7c0014"/>
+                        <stop offset="100%" stop-color="#4d000c"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="14" y="34" width="132" height="132" rx="30" fill="url(#blkB-side)"/>
+                    <rect x="24" y="20" width="132" height="132" rx="30" fill="url(#blkB-face)" stroke="rgba(252,250,238,0.34)" stroke-width="1.5"/>
+                    <rect x="36" y="32" width="108" height="108" rx="22" fill="none" stroke="rgba(252,250,238,0.22)" stroke-width="2" stroke-dasharray="68 24"/>
+                    <text x="90" y="95" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="34" letter-spacing="-1.6" fill="#FCFAEE" opacity="0.94">poff</text>
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <canvas class="lml-canvas lml-layer lml-l2" data-meadow="hero2" data-seed="37" aria-hidden="true"></canvas>
+            <div class="lml-pollen" id="heroPollen" aria-hidden="true"></div>
 
             <div class="lml-herocopy">
+              <svg viewBox="-12 -12 24 24" width="26" height="26" class="lml-svg lml-sparkle" aria-hidden="true">
+                <path d="M0 -11C1.1 -3.2 3.2 -1.1 11 0C3.2 1.1 1.1 3.2 0 11C-1.1 3.2 -3.2 1.1 -11 0C-3.2 -1.1 -1.1 -3.2 0 -11Z" fill="currentColor" />
+              </svg>
               <h1 class="lml-h1">Dokun.<br />Kilitlensin.</h1>
               <p class="lml-herosub">
                 Telefonunu fiziksel poff bloğuna dokundur, Instagram ve TikTok kapansın. Açmak için yerinden kalk.
@@ -98,7 +154,7 @@
         </div>
       </section>
 
-      <!-- 4. CANLI SİPARİŞ & ÇİFT MODEL KONFİGÜRATÖRÜ (lml-calcbox düzeni) -->
+      <!-- 4. CANLI SİPARİŞ & ÇİFT MODEL KONFİGÜRATÖRÜ -->
       <section class="lml-sec lml-calc" id="siparis" data-sec="siparis">
         <div class="lml-wrap">
           <div class="lml-calcbox" data-rv>
@@ -107,7 +163,7 @@
               <h2 class="lml-h2">poff Odak Bloğu</h2>
               <p class="lml-lede" id="heroPriceNote">Tek seferlik ödeme, aylık abonelik yok.</p>
 
-              <!-- Paket Seçimi (lml-seg tarzı) -->
+              <!-- Paket Seçimi -->
               <div class="lml-field">
                 <div class="lml-fieldhead">
                   <span class="lml-fieldlabel">Paket seçimi</span>
@@ -149,7 +205,7 @@
               </div>
             </div>
 
-            <!-- Sağ: Ürün Önizleme Paneli (lml-chartbox tarzı) -->
+            <!-- Sağ: Ürün Önizleme Paneli -->
             <div class="lml-chartbox preview-panel">
               <div class="pdp-main-stage" id="heroMainStage">
                 <img id="heroMainImg" src="assets/colors/black.jpg" alt="poff fiziksel odak bloğu" />
@@ -190,12 +246,18 @@
         </div>
       </section>
 
-      <!-- 5. 3-CARD FEATURE ROW (lml-feats: 2.15fr 1fr 1fr) -->
+      <!-- 5. 3-CARD FEATURE ROW (2.15fr 1fr 1fr — animasyonlu çayır + çizilen grafik + dönen yörünge) -->
       <section class="lml-sec" id="ozellikler" data-sec="ozellikler">
         <div class="lml-wrap lml-feats">
           <article class="lml-feat lml-feat--bloom" data-rv>
             <h3>6 gerçek renk.<br />Mıknatıslı gövde.</h3>
-            <img class="feat-photo" src="assets/poff-colors-v2.jpg" alt="6 gerçek poff rengi" />
+
+            <!-- 6 renk kartı üstünde yüzen minyatür bloklar + alt çayır katmanı -->
+            <div class="bloom-photo-card">
+              <img src="assets/poff-colors-v2.jpg" alt="6 gerçek poff rengi" />
+            </div>
+            <canvas class="lml-canvas lml-cardmeadow" data-meadow="card" data-seed="41" aria-hidden="true"></canvas>
+
             <p>Siyah, Beyaz, Kırmızı, Pembe, Mavi ve Yeşil. Buzdolabına veya metal yüzeye tek hareketle yapışır.</p>
           </article>
 
@@ -203,9 +265,9 @@
             <h3>Pil yok.<br />Abonelik yok.</h3>
             <div class="lml-viz" aria-hidden="true">
               <svg viewBox="0 -2 120 64" class="lml-svg lml-peg">
-                <path d="M0 30H120" stroke="rgba(255,255,255,.26)" stroke-dasharray="2 3" />
-                <text x="0" y="15" font-size="9" fill="rgba(255,255,255,.6)">0 TL / ay</text>
-                <path class="lml-pegline" d="M0 30L20 30L40 30L60 30L80 30L100 30L120 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M0 30H120" stroke="rgba(252,250,238,.26)" stroke-dasharray="2 3" />
+                <text x="0" y="15" font-size="9" fill="rgba(252,250,238,.65)">0 TL / ay</text>
+                <path class="lml-pegline" d="M0 30L10 27.8L20 31.6L30 28.9L40 30.8L50 29.4L60 30.5L70 29.6L80 30.3L90 29.8L100 30.1L110 29.9L120 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                 <circle class="lml-pegdot" cx="120" cy="30" r="3.2" fill="currentColor" />
               </svg>
             </div>
@@ -218,6 +280,13 @@
               <div class="lml-auto">
                 <button type="button" role="switch" id="strictPreviewSwitch" aria-checked="true" aria-label="Katı Mod önizleme" class="lml-switch" onclick="toggleStrictPreview()"></button>
                 <span class="lml-autolabel" id="strictPreviewLabel">Katı Mod · açık</span>
+                <svg viewBox="-32 -32 64 64" class="lml-svg lml-orbit" id="strictOrbit" data-on="true" aria-hidden="true">
+                  <circle r="24" fill="none" stroke="rgba(252,250,238,.24)" stroke-dasharray="2 4" />
+                  <circle r="13" fill="none" stroke="rgba(252,250,238,.16)" />
+                  <circle cx="24" cy="0" r="3.4" fill="currentColor" />
+                  <circle cx="-12" cy="20.8" r="2.4" fill="currentColor" opacity=".72" />
+                  <circle cx="0" cy="-13" r="2" fill="currentColor" opacity=".55" />
+                </svg>
               </div>
             </div>
             <p>Kilit aktifken uygulama silmeyi kapatabilir, bloğa dokunmadan kilidi açmayı imkansız hale getirebilirsin.</p>
@@ -225,7 +294,7 @@
         </div>
       </section>
 
-      <!-- 6. NUMBERED USE CASES WITH AUTO-PROGRESS BAR (lml-uc) -->
+      <!-- 6. NUMBERED USE CASES WITH AUTO-PROGRESS BAR + MEADOW STAGE -->
       <section class="lml-sec" id="kullanim" data-sec="kullanim">
         <div class="lml-wrap lml-uc" id="ucWrap" data-paused="false">
           <div class="lml-uchead" data-rv>
@@ -268,7 +337,10 @@
                 </a>
               </div>
               <div class="lml-artbox">
-                <img class="uc-photo" src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna dokunma" />
+                <div class="uc-frame lml-floaty">
+                  <img class="uc-photo" src="assets/poff-tap.jpg" alt="Buzdolabındaki poff bloğuna dokunma" />
+                </div>
+                <canvas class="lml-canvas lml-artmeadow" data-meadow="art" data-seed="61" aria-hidden="true"></canvas>
               </div>
             </article>
 
@@ -282,7 +354,10 @@
                 </a>
               </div>
               <div class="lml-artbox">
-                <img class="uc-photo" src="assets/poff-hero.jpg" alt="Çalışma masasında poff odak bloğu" />
+                <div class="uc-frame lml-floaty">
+                  <img class="uc-photo" src="assets/poff-hero.jpg" alt="Çalışma masasında poff odak bloğu" />
+                </div>
+                <canvas class="lml-canvas lml-artmeadow" data-meadow="art" data-seed="62" aria-hidden="true"></canvas>
               </div>
             </article>
 
@@ -295,16 +370,19 @@
                   Rengini seç
                 </a>
               </div>
-              <div class="lml-artbox uc-app-box">
-                <img src="assets/app/app-black.jpg" alt="poff uygulama siyah tema" />
-                <img src="assets/app/app-pink.jpg" alt="poff uygulama pembe tema" />
+              <div class="lml-artbox">
+                <div class="uc-phones-wrap lml-floaty">
+                  <img src="assets/app/app-black.jpg" alt="poff uygulama siyah tema" />
+                  <img src="assets/app/app-pink.jpg" alt="poff uygulama pembe tema" />
+                </div>
+                <canvas class="lml-canvas lml-artmeadow" data-meadow="art" data-seed="63" aria-hidden="true"></canvas>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- 7. SPLIT FAQ ACCORDION (lml-faq) -->
+      <!-- 7. SPLIT FAQ ACCORDION -->
       <section class="lml-sec" id="sss" data-sec="sss">
         <div class="lml-wrap lml-faq">
           <div class="lml-faqhead" data-rv>
@@ -353,10 +431,36 @@
         </div>
       </section>
 
-      <!-- 8. FRAMED CLOSING BAND (lml-joinbox) -->
+      <!-- 8. FRAMED CLOSING BAND (3 katmanlı çayır + 2 süzülen blok) -->
       <section class="lml-sec lml-join" id="katil" data-sec="katil">
         <div class="lml-wrap">
           <div class="lml-joinbox" data-rv>
+            <canvas class="lml-canvas lml-layer" data-meadow="cta0" data-seed="71" aria-hidden="true"></canvas>
+            <canvas class="lml-canvas lml-layer" data-meadow="cta1" data-seed="83" aria-hidden="true"></canvas>
+
+            <div class="lml-coins lml-coins--static" aria-hidden="true">
+              <div class="lml-coin lml-coin--a">
+                <span class="lml-coinbody">
+                  <svg viewBox="0 0 180 180" class="lml-svg poff-3d-svg">
+                    <rect x="26" y="34" width="132" height="132" rx="30" fill="#24324e"/>
+                    <rect x="18" y="20" width="132" height="132" rx="30" fill="#384B70" stroke="rgba(252,250,238,0.38)" stroke-width="1.5"/>
+                    <text x="84" y="95" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="34" letter-spacing="-1.6" fill="#FCFAEE" opacity="0.92">poff</text>
+                  </svg>
+                </span>
+              </div>
+              <div class="lml-coin lml-coin--b">
+                <span class="lml-coinbody">
+                  <svg viewBox="0 0 180 180" class="lml-svg poff-3d-svg">
+                    <rect x="14" y="34" width="132" height="132" rx="30" fill="#7c0014"/>
+                    <rect x="24" y="20" width="132" height="132" rx="30" fill="#B8001F" stroke="rgba(252,250,238,0.34)" stroke-width="1.5"/>
+                    <text x="90" y="95" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="34" letter-spacing="-1.6" fill="#FCFAEE" opacity="0.94">poff</text>
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <canvas class="lml-canvas lml-layer" data-meadow="cta2" data-seed="97" aria-hidden="true"></canvas>
+
             <div class="lml-joincopy">
               <h2 class="lml-h2">İlk partide yerini ayırt.</h2>
               <p>Tek seferlik 499 TL, ikili paket 899 TL. Şimdi ödeme alınmaz.</p>
@@ -369,12 +473,15 @@
       </section>
     </main>
 
-    <!-- 9. SIGNATURE FOOTER WITH OVERSIZED WORDMARK (lml-foot) -->
+    <!-- 9. SIGNATURE FOOTER -->
     <footer class="lml-foot">
       <div class="lml-wrap">
         <div class="lml-footgrid">
           <div>
             <a href="#top" class="lml-brand">
+              <svg viewBox="-12 -12 24 24" width="18" height="18" class="lml-svg brand-spark" aria-hidden="true">
+                <path d="M0 -11C1.1 -3.2 3.2 -1.1 11 0C3.2 1.1 1.1 3.2 0 11C-1.1 3.2 -3.2 1.1 -11 0C-3.2 -1.1 -1.1 -3.2 0 -11Z" fill="currentColor" />
+              </svg>
               <span class="poff-mark">
                 <span>p</span><svg class="power-o" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M7.5 6.4A8.2 8.2 0 1 0 16.5 6.4" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
@@ -523,6 +630,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
