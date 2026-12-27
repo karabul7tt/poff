@@ -18,21 +18,12 @@ let orderColor2 = COLORS[1];
 let activeOrderPlan = "single";
 
 function initStorefront() {
-  const heroSwatches = document.getElementById("heroSwatches");
-  COLORS.forEach((c, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "hero-swatch" + (idx === 0 ? " active" : "");
-    btn.style.background = c.bg;
-    btn.title = c.name;
-    btn.setAttribute("aria-label", c.name);
-    btn.onclick = () => selectHeroColor(c, true);
-    heroSwatches.appendChild(btn);
-  });
+  renderHeroSwatches("heroSwatches", 1);
+  renderHeroSwatches("heroSwatches2", 2);
 
   document.querySelectorAll("#heroThumbs .thumb").forEach((thumb) => {
     thumb.addEventListener("click", () => {
-      swapHeroImage(thumb.dataset.src);
+      showHeroSinglePhoto(thumb.dataset.src);
       document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
       thumb.classList.add("active");
     });
@@ -40,13 +31,34 @@ function initStorefront() {
 
   renderModalSwatches("modalSwatches1", 1);
   renderModalSwatches("modalSwatches2", 2);
+  syncHeroDuoVisuals();
   updateOrderPreview();
   updateStickyBar();
 }
 
-function swapHeroImage(src) {
+function renderHeroSwatches(containerId, slot) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = "";
+  const activeColor = slot === 1 ? orderColor1 : orderColor2;
+  COLORS.forEach((c) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hero-swatch" + (c.id === activeColor.id ? " active" : "");
+    btn.style.background = c.bg;
+    btn.title = c.name;
+    btn.setAttribute("aria-label", `${slot}. renk: ${c.name}`);
+    btn.onclick = () => selectHeroColor(slot, c, true);
+    container.appendChild(btn);
+  });
+}
+
+function showHeroSinglePhoto(src) {
   const img = document.getElementById("heroMainImg");
+  const duo = document.getElementById("heroDuoStage");
+  if (duo) duo.classList.add("hidden");
   if (!img) return;
+  img.classList.remove("hidden");
   img.classList.add("fading");
   setTimeout(() => {
     img.src = src;
@@ -54,20 +66,55 @@ function swapHeroImage(src) {
   }, 90);
 }
 
-function selectHeroColor(color, showColorPhoto = false) {
-  orderColor1 = color;
-  document.getElementById("heroColorLabel").textContent = color.name;
+function showHeroDuoStage(popSlot) {
+  const img = document.getElementById("heroMainImg");
+  const duo = document.getElementById("heroDuoStage");
+  if (img) img.classList.add("hidden");
+  if (duo) duo.classList.remove("hidden");
+  document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
+  syncHeroDuoVisuals();
+  if (popSlot === 1) animatePreviewCard("heroDuoCard1");
+  if (popSlot === 2) animatePreviewCard("heroDuoCard2");
+}
 
-  document.querySelectorAll(".hero-swatch").forEach((el, idx) => {
-    el.classList.toggle("active", COLORS[idx].id === color.id);
-  });
+function syncHeroDuoVisuals() {
+  const i1 = document.getElementById("heroDuoImg1");
+  const l1 = document.getElementById("heroDuoLabel1");
+  const i2 = document.getElementById("heroDuoImg2");
+  const l2 = document.getElementById("heroDuoLabel2");
+  if (i1) i1.src = orderColor1.img;
+  if (l1) l1.textContent = orderColor1.name;
+  if (i2) i2.src = orderColor2.img;
+  if (l2) l2.textContent = orderColor2.name;
 
-  if (showColorPhoto) {
-    swapHeroImage(color.img);
-    document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
+  const lbl1 = document.getElementById("heroColorLabel");
+  const lbl2 = document.getElementById("heroColor2Label");
+  if (lbl1) lbl1.textContent = orderColor1.name;
+  if (lbl2) lbl2.textContent = orderColor2.name;
+}
+
+function selectHeroColor(slot, color, updateStage = false) {
+  if (slot === 1) {
+    orderColor1 = color;
+    renderHeroSwatches("heroSwatches", 1);
+    renderModalSwatches("modalSwatches1", 1);
+  } else {
+    orderColor2 = color;
+    renderHeroSwatches("heroSwatches2", 2);
+    renderModalSwatches("modalSwatches2", 2);
   }
 
-  renderModalSwatches("modalSwatches1", 1);
+  syncHeroDuoVisuals();
+
+  if (updateStage) {
+    if (activeOrderPlan === "duo") {
+      showHeroDuoStage(slot);
+    } else {
+      showHeroSinglePhoto(color.img);
+      document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
+    }
+  }
+
   updateOrderPreview();
   updateStickyBar();
 }
@@ -77,13 +124,30 @@ function setHeroPlan(plan) {
   const isDuo = plan === "duo";
   document.getElementById("heroQty1").classList.toggle("active", !isDuo);
   document.getElementById("heroQty2").classList.toggle("active", isDuo);
+
+  document.getElementById("heroColor1Title").textContent = isDuo ? "1. Renk" : "Renk Seç";
+  document.getElementById("heroColor2Block").classList.toggle("hidden", !isDuo);
+
   document.getElementById("heroPrice").textContent = isDuo ? "899 TL" : "499 TL";
   document.getElementById("heroPriceNote").textContent = isDuo
     ? "2 adet • Tanesi 449 TL"
     : "Tek seferlik • Abonelik yok";
+
+  const ctaText = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
   const buyBtn = document.getElementById("heroBuyBtn");
-  if (buyBtn) buyBtn.textContent = isDuo ? "Hemen Ayırt — 899 TL" : "Hemen Ayırt — 499 TL";
-  setOrderPlan(plan);
+  const navBtn = document.getElementById("navCtaBtn");
+  if (buyBtn) buyBtn.textContent = ctaText;
+  if (navBtn) navBtn.textContent = ctaText;
+
+  if (isDuo) {
+    showHeroDuoStage(2);
+  } else {
+    showHeroSinglePhoto(orderColor1.img);
+    document.querySelectorAll("#heroThumbs .thumb").forEach((t) => t.classList.remove("active"));
+  }
+
+  syncModalPlanUI(plan);
+  updateOrderPreview();
   updateStickyBar();
 }
 
@@ -115,15 +179,17 @@ function selectOrderColor(slot, color) {
   if (slot === 1) {
     orderColor1 = color;
     renderModalSwatches("modalSwatches1", 1);
+    renderHeroSwatches("heroSwatches", 1);
     animatePreviewCard("previewCard1");
-    document.getElementById("heroColorLabel").textContent = color.name;
-    document.querySelectorAll(".hero-swatch").forEach((el, idx) => {
-      el.classList.toggle("active", COLORS[idx].id === color.id);
-    });
   } else {
     orderColor2 = color;
     renderModalSwatches("modalSwatches2", 2);
+    renderHeroSwatches("heroSwatches2", 2);
     animatePreviewCard("previewCard2");
+  }
+  syncHeroDuoVisuals();
+  if (activeOrderPlan === "duo") {
+    showHeroDuoStage();
   }
   updateOrderPreview();
   updateStickyBar();
@@ -156,7 +222,8 @@ function updateOrderPreview() {
 }
 
 function openWaitlistModal(plan) {
-  setOrderPlan(plan || activeOrderPlan);
+  if (plan) setHeroPlan(plan);
+  else syncModalPlanUI(activeOrderPlan);
   document.getElementById("orderFormWrap").classList.remove("hidden");
   document.getElementById("orderSuccessWrap").classList.add("hidden");
   const modal = document.getElementById("orderModal");
@@ -170,14 +237,15 @@ function closeOrderModal() {
   modal.setAttribute("aria-hidden", "true");
 }
 
-function setOrderPlan(plan) {
-  activeOrderPlan = plan;
+function syncModalPlanUI(plan) {
   const isDuo = plan === "duo";
   document.getElementById("segSingle").classList.toggle("active", !isDuo);
   document.getElementById("segDuo").classList.toggle("active", isDuo);
   document.getElementById("color2Field").classList.toggle("hidden", !isDuo);
-  updateOrderPreview();
-  updateStickyBar();
+}
+
+function setOrderPlan(plan) {
+  setHeroPlan(plan);
 }
 
 async function submitOrder(e) {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>poff — Dokun. Kilitlensin.</title>
-  <meta name="description" content="iPhone'unu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Pil yok, abonelik yok. Tek seferlik 499 TL." />
+  <meta name="description" content="Telefonunu fiziksel poff bloğuna dokundur, Instagram ve TikTok anında kilitlensin. Pil yok, abonelik yok. Tek seferlik 499 TL." />
   <link rel="canonical" href="https://poff.com.tr/" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Sade Yüzen Üst Bar -->
@@ -40,7 +40,7 @@
         <a href="#sss">SSS</a>
       </nav>
 
-      <button type="button" class="nav-cta-pill" onclick="openWaitlistModal()">
+      <button type="button" class="nav-cta-pill" id="navCtaBtn" onclick="openWaitlistModal()">
         Hemen Ayırt — 499 TL
       </button>
     </header>
@@ -52,8 +52,27 @@
       <div class="container pdp-grid">
         <!-- Sol: Ürün Galerisi -->
         <div class="pdp-gallery">
-          <div class="pdp-main-stage">
+          <div class="pdp-main-stage" id="heroMainStage">
             <img id="heroMainImg" src="assets/poff-hero.jpg" alt="poff fiziksel odak bloğu" />
+
+            <!-- 2 Adet seçilince aktif olan çift model stüdyo görünümü -->
+            <div class="hero-duo-stage hidden" id="heroDuoStage" aria-live="polite">
+              <div class="hero-duo-card" id="heroDuoCard1">
+                <div class="hero-duo-img-wrap">
+                  <img id="heroDuoImg1" src="assets/colors/black.jpg" alt="1. poff modeli" />
+                </div>
+                <span class="hero-duo-label"><em>1.</em> <strong id="heroDuoLabel1">Siyah</strong></span>
+              </div>
+
+              <span class="hero-duo-plus" aria-hidden="true">+</span>
+
+              <div class="hero-duo-card" id="heroDuoCard2">
+                <div class="hero-duo-img-wrap">
+                  <img id="heroDuoImg2" src="assets/colors/white.jpg" alt="2. poff modeli" />
+                </div>
+                <span class="hero-duo-label"><em>2.</em> <strong id="heroDuoLabel2">Beyaz</strong></span>
+              </div>
+            </div>
           </div>
           <div class="pdp-thumbs pdp-thumbs-3" id="heroThumbs">
             <button type="button" class="thumb active" data-src="assets/poff-hero.jpg" aria-label="Masa görünümü">
@@ -85,15 +104,6 @@
             <span class="pdp-price-note" id="heroPriceNote">Tek seferlik • Abonelik yok</span>
           </div>
 
-          <!-- 6 Gerçek Renk Seçimi -->
-          <div class="pdp-block">
-            <div class="pdp-block-head">
-              <span>Renk Seç</span>
-              <strong id="heroColorLabel">Siyah</strong>
-            </div>
-            <div class="hero-swatches" id="heroSwatches"></div>
-          </div>
-
           <!-- 1 Adet / 2 Adet Paket -->
           <div class="pdp-block">
             <div class="pdp-qty-grid">
@@ -106,6 +116,24 @@
                 <span>899 TL • 2 renk</span>
               </button>
             </div>
+          </div>
+
+          <!-- 1. Renk Seçimi -->
+          <div class="pdp-block">
+            <div class="pdp-block-head">
+              <span id="heroColor1Title">Renk Seç</span>
+              <strong id="heroColorLabel">Siyah</strong>
+            </div>
+            <div class="hero-swatches" id="heroSwatches"></div>
+          </div>
+
+          <!-- 2. Renk Seçimi (2 Adet seçilince görünür) -->
+          <div class="pdp-block hidden" id="heroColor2Block">
+            <div class="pdp-block-head">
+              <span>2. Renk</span>
+              <strong id="heroColor2Label">Beyaz</strong>
+            </div>
+            <div class="hero-swatches" id="heroSwatches2"></div>
           </div>
 
           <button type="button" class="btn btn-blue btn-hero-buy" id="heroBuyBtn" onclick="openWaitlistModal()">
@@ -333,6 +361,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

@@ -181,14 +181,15 @@ body {
 }
 
 .pdp-main-stage {
+  position: relative;
   border-radius: 30px;
   overflow: hidden;
-  background: var(--bg-soft);
+  background: #f3f3ef;
   aspect-ratio: 4 / 3;
   box-shadow: 0 24px 60px rgba(17, 19, 24, 0.08);
 }
 
-.pdp-main-stage img {
+.pdp-main-stage > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -196,8 +197,89 @@ body {
   transition: opacity 0.2s ease, transform 0.35s ease;
 }
 
-.pdp-main-stage img.fading {
+.pdp-main-stage > img.fading {
   opacity: 0.4;
+}
+
+/* 2 Adet seçilince çift model önizleme sahnesi */
+.hero-duo-stage {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 45%, #fafaf8 0%, #efefe9 100%);
+  padding: 24px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.hero-duo-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.18s ease;
+}
+
+.hero-duo-card.pop {
+  transform: scale(0.95);
+}
+
+.hero-duo-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 18px 36px rgba(17, 19, 24, 0.11);
+}
+
+.hero-duo-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-duo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(17, 19, 24, 0.08);
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(17, 19, 24, 0.05);
+}
+
+.hero-duo-label em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.hero-duo-label strong {
+  font-weight: 700;
+}
+
+.hero-duo-plus {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(17, 19, 24, 0.09);
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-bottom: 30px;
+  box-shadow: 0 6px 16px rgba(17, 19, 24, 0.08);
 }
 
 .pdp-thumbs {
@@ -1033,6 +1115,23 @@ body {
   }
   .pdp-grid {
     gap: 24px;
+  }
+  .hero-duo-stage {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+  .hero-duo-img-wrap {
+    border-radius: 18px;
+  }
+  .hero-duo-label {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .hero-duo-plus {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    margin-bottom: 24px;
   }
   .bento-wide {
     aspect-ratio: 4 / 3;
