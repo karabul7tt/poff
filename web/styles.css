@@ -233,18 +233,8 @@ body {
 .lml-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   justify-self: start;
   color: var(--lml-text);
-}
-
-.lml-brand .brand-spark {
-  color: var(--lml-deep);
-  transition: transform 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.lml-brand:hover .brand-spark {
-  transform: rotate(90deg) scale(1.12);
 }
 
 .poff-mark {
@@ -552,16 +542,6 @@ body {
 
 .lml-herocopy > * {
   pointer-events: auto;
-}
-
-.lml-herocopy .lml-sparkle {
-  color: var(--lml-deep);
-  margin-bottom: clamp(10px, 1.6vw, 18px);
-  transition: transform 0.8s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.lml-herocopy .lml-sparkle:hover {
-  transform: rotate(180deg) scale(1.16);
 }
 
 .lml-h1 {
