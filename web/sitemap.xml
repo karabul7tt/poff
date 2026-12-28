@@ -4,4 +4,12 @@
     <loc>https://poff.com.tr/</loc>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://poff.com.tr/destek</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://poff.com.tr/gizlilik</loc>
+    <priority>0.4</priority>
+  </url>
 </urlset>

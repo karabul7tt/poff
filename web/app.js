@@ -37,6 +37,7 @@ let orderColor1 = COLORS[0];
 let orderColor2 = COLORS[1];
 let activeOrderPlan = "single";
 let activeUseCase = 0;
+let lastFocusedBeforeModal = null;
 
 /* ---------------- Procedural Meadow Engine (Lilac Meadow) ---------------- */
 
@@ -459,6 +460,22 @@ function initUseCaseTabs() {
   if (!wrap) return;
   wrap.addEventListener("pointerenter", () => (wrap.dataset.paused = "true"));
   wrap.addEventListener("pointerleave", () => (wrap.dataset.paused = "false"));
+  const tabs = Array.from(wrap.querySelectorAll(".lml-tab"));
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        wrap.dataset.paused = "true";
+        selectUseCase(next);
+        tabs[next].focus();
+      }
+    });
+  });
   wrap.querySelectorAll(".lml-tabbar").forEach((bar, idx) => {
     bar.addEventListener("animationend", () => {
       if (activeUseCase === idx) selectUseCase((idx + 1) % 3);
@@ -469,7 +486,9 @@ function initUseCaseTabs() {
 function selectUseCase(index) {
   activeUseCase = index;
   document.querySelectorAll(".lml-tab").forEach((tab, idx) => {
-    tab.setAttribute("aria-selected", idx === index ? "true" : "false");
+    const selected = idx === index;
+    tab.setAttribute("aria-selected", selected ? "true" : "false");
+    tab.setAttribute("tabindex", selected ? "0" : "-1");
   });
   document.querySelectorAll(".lml-card[data-panel]").forEach((card, idx) => {
     card.dataset.on = idx === index ? "true" : "false";
@@ -689,19 +708,51 @@ function updateOrderPreview() {
 }
 
 function openWaitlistModal(plan) {
+  lastFocusedBeforeModal = document.activeElement;
   if (plan) setHeroPlan(plan);
   else syncModalPlanUI(activeOrderPlan);
+  document.getElementById("orderError")?.classList.add("hidden");
   document.getElementById("orderFormWrap").classList.remove("hidden");
   document.getElementById("orderSuccessWrap").classList.add("hidden");
   const modal = document.getElementById("orderModal");
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
+  const closeBtn = modal.querySelector(".modal-close");
+  setTimeout(() => closeBtn?.focus(), 20);
 }
 
 function closeOrderModal() {
   const modal = document.getElementById("orderModal");
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+    lastFocusedBeforeModal.focus();
+  }
+}
+
+function handleModalKeydown(e) {
+  const modal = document.getElementById("orderModal");
+  if (!modal || !modal.classList.contains("open")) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeOrderModal();
+    return;
+  }
+  if (e.key === "Tab") {
+    const focusables = Array.from(
+      modal.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 }
 
 function syncModalPlanUI(plan) {
@@ -718,8 +769,13 @@ function setOrderPlan(plan) {
 async function submitOrder(e) {
   e.preventDefault();
   const btn = document.getElementById("submitBtn");
+  const errBox = document.getElementById("orderError");
+  if (errBox) {
+    errBox.textContent = "";
+    errBox.classList.add("hidden");
+  }
   btn.disabled = true;
-  btn.textContent = "Gönderiliyor...";
+  btn.textContent = "Gönderiliyor…";
 
   const isDuo = activeOrderPlan === "duo";
   const payload = {
@@ -765,7 +821,10 @@ async function submitOrder(e) {
     document.getElementById("orderSuccessWrap").classList.remove("hidden");
     document.getElementById("orderForm").reset();
   } catch (err) {
-    alert("Kayıt gönderilirken bir hata oldu, lütfen tekrar dene.");
+    if (errBox) {
+      errBox.textContent = "Kayıt gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.";
+      errBox.classList.remove("hidden");
+    }
   } finally {
     btn.disabled = false;
     btn.textContent = "Ön Sipariş Ayırt";
@@ -791,4 +850,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("orderModal").addEventListener("click", (e) => {
     if (e.target.id === "orderModal") closeOrderModal();
   });
+  document.addEventListener("keydown", handleModalKeydown);
 });
