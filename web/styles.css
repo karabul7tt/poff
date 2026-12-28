@@ -1277,20 +1277,33 @@ body {
   display: block;
 }
 
+.uc-artbox--phones {
+  height: 300px;
+  min-height: 300px;
+  max-height: 300px;
+  align-items: flex-start;
+  padding: 24px 26px 0;
+}
+
 .uc-phones-wrap {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 14px;
-  width: min(84%, 320px);
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  width: min(88%, 350px);
 }
 
 .uc-phones-wrap img {
-  width: 50%;
-  border-radius: 16px;
+  width: calc(50% - 8px);
+  height: auto;
+  aspect-ratio: 660 / 1434;
+  object-fit: cover;
+  border-radius: 22px;
   display: block;
-  box-shadow: 0 18px 34px -14px rgba(27, 34, 50, 0.30);
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 20px 36px -14px rgba(27, 34, 50, 0.30);
+  border: 3px solid #1b2232;
 }
 
 .lml-floaty {
