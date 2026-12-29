@@ -3,6 +3,8 @@ import Combine
 import UIKit
 
 final class PoffStore: ObservableObject {
+    static let shared = PoffStore()
+
     @Published var isLocked: Bool = false
     @Published var activeSessionStart: Date?
     @Published var selectedModeID: UUID
@@ -180,6 +182,21 @@ final class PoffStore: ObservableObject {
         lastIncomingURLHandledAt = now
         DispatchQueue.main.async {
             self.handleVerifiedNFCTap(payload)
+        }
+    }
+
+    /// iOS Kestirmeler (Shortcuts) NFC Otomasyonu tarafından çağrılır.
+    /// Kullanıcı bloğa dokunduğu an (bildirime basmadan) uygulamayı açıp kilidi anında açar/kapatır.
+    @MainActor
+    func toggleFromAutomation() {
+        let now = Date()
+        guard now.timeIntervalSince(lastIncomingURLHandledAt) > 1.5 else { return }
+        lastIncomingURLHandledAt = now
+
+        if isLocked {
+            unlock(via: .nfc)
+        } else {
+            lock()
         }
     }
 
