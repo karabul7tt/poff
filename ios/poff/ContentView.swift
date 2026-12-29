@@ -8,23 +8,27 @@ struct ContentView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            TabView {
+            TabView(selection: $store.selectedTab) {
                 HomeView()
+                    .tag(0)
                     .tabItem {
                         Label("Odak", systemImage: "square.fill")
                     }
 
                 ModesView()
+                    .tag(1)
                     .tabItem {
                         Label("Modlar", systemImage: "slider.horizontal.3")
                     }
 
                 StatsView()
+                    .tag(2)
                     .tabItem {
                         Label("İstatistik", systemImage: "chart.bar.fill")
                     }
 
                 SettingsView()
+                    .tag(3)
                     .tabItem {
                         Label("Ayarlar", systemImage: "gearshape.fill")
                     }

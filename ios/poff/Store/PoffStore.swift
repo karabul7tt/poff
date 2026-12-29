@@ -19,6 +19,7 @@ final class PoffStore: ObservableObject {
     @Published var notificationsAuthorized: Bool = false
     @Published var shouldPromptAppSelection: Bool = false
     @Published var toastMessage: String?
+    @Published var selectedTab: Int = 0
 
     let nfcManager = NFCManager()
     let screenTimeManager = ScreenTimeManager()
@@ -181,6 +182,7 @@ final class PoffStore: ObservableObject {
         guard now.timeIntervalSince(lastIncomingURLHandledAt) > 1.5 else { return }
         lastIncomingURLHandledAt = now
         DispatchQueue.main.async {
+            self.selectedTab = 0
             self.handleVerifiedNFCTap(payload)
         }
     }
@@ -192,6 +194,7 @@ final class PoffStore: ObservableObject {
         let now = Date()
         guard now.timeIntervalSince(lastIncomingURLHandledAt) > 1.5 else { return }
         lastIncomingURLHandledAt = now
+        selectedTab = 0
 
         if isLocked {
             unlock(via: .nfc)
@@ -309,7 +312,7 @@ final class PoffStore: ObservableObject {
         showToast(
             screenTimeManager.isRunningOnSimulator
                 ? "Simülatör modu: Gerçek kilitleme fiziksel iPhone'da uygulanır"
-                : "Sistem kilidi doğrulandı — \(activeMode.name) aktif"
+                : "poff aktif — \(activeMode.name) kilitlendi"
         )
     }
 
@@ -344,7 +347,7 @@ final class PoffStore: ObservableObject {
         activeSessionStart = nil
         persist()
         triggerHaptic(.success)
-        showToast(method == .emergency ? "Acil kilit açıldı" : "Kilit kaldırıldı")
+        showToast(method == .emergency ? "Acil kilit açıldı" : "poff kapatıldı — Kilit açıldı")
     }
 
     func pairPoff(serialNumber: String, nickname: String = "poff Cihazım") {

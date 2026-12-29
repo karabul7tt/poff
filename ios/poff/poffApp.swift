@@ -1,5 +1,8 @@
 import SwiftUI
 import AppIntents
+#if canImport(CoreNFC)
+import CoreNFC
+#endif
 
 @main
 struct poffApp: App {
@@ -15,7 +18,17 @@ struct poffApp: App {
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL {
                         store.handleIncomingURL(url)
+                        return
                     }
+                    #if canImport(CoreNFC)
+                    let ndef = activity.ndefMessagePayload
+                    for record in ndef.records {
+                        if let url = record.wellKnownTypeURIPayload() {
+                            store.handleIncomingURL(url)
+                            return
+                        }
+                    }
+                    #endif
                 }
         }
     }

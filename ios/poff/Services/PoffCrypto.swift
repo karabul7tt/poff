@@ -25,26 +25,37 @@ enum PoffCrypto {
         return "\(canonicalUniversalPrefix)\(normalized)/\(sig)"
     }
 
-    /// Okunan NDEF kaydını ayrıştırır ve poff imzasını doğrular.
+    /// Okunan NDEF kaydını veya Universal Link URL'sini ayrıştırır ve poff imzasını doğrular.
     static func verifyPayload(_ rawString: String) -> ParsedPayload? {
         let trimmed = rawString.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
 
-        let remainder: String
-        if trimmed.hasPrefix(canonicalUniversalPrefix) {
-            remainder = String(trimmed.dropFirst(canonicalUniversalPrefix.count))
-        } else if trimmed.hasPrefix(bareUniversalPrefix) {
-            remainder = String(trimmed.dropFirst(bareUniversalPrefix.count))
-        } else if trimmed.hasPrefix(legacySchemePrefix) {
-            remainder = String(trimmed.dropFirst(legacySchemePrefix.count))
-        } else {
+        var serialRaw: String?
+        var sigRaw: String?
+
+        if let url = URL(string: trimmed) {
+            let scheme = (url.scheme ?? "").lowercased()
+            let host = (url.host ?? "").lowercased()
+            let comps = url.pathComponents.filter { $0 != "/" }
+
+            if (scheme == "https" || scheme == "http"),
+               (host == "poff.com.tr" || host == "www.poff.com.tr"),
+               comps.count >= 3,
+               comps[0].lowercased() == "t" {
+                serialRaw = comps[1]
+                sigRaw = comps[2]
+            } else if scheme == "poff", host == "v1", comps.count >= 2 {
+                serialRaw = comps[0]
+                sigRaw = comps[1]
+            }
+        }
+
+        guard let rawS = serialRaw, let rawSig = sigRaw else {
             return nil
         }
 
-        let parts = remainder.split(separator: "/").map(String.init)
-        guard parts.count == 2 else { return nil }
-
-        let serial = normalizeSerial(parts[0])
-        let providedSig = parts[1].lowercased()
+        let serial = normalizeSerial(rawS)
+        let providedSig = rawSig.lowercased()
         let expectedSig = computeSignature(for: serial)
 
         guard !serial.isEmpty, providedSig == expectedSig else {
