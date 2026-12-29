@@ -23,6 +23,7 @@ final class PoffStore: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
     private let defaults = UserDefaults.standard
+    private var lastIncomingURLHandledAt: Date = .distantPast
 
     private enum Keys {
         static let isLocked = "poff.isLocked"
@@ -174,7 +175,12 @@ final class PoffStore: ObservableObject {
 
     func handleIncomingURL(_ url: URL) {
         guard let payload = PoffCrypto.verifyPayload(url.absoluteString) else { return }
-        handleVerifiedNFCTap(payload)
+        let now = Date()
+        guard now.timeIntervalSince(lastIncomingURLHandledAt) > 1.5 else { return }
+        lastIncomingURLHandledAt = now
+        DispatchQueue.main.async {
+            self.handleVerifiedNFCTap(payload)
+        }
     }
 
     /// Ortadaki poff bloğuna dokunulduğunda SADECE fiziksel NFC taraması başlatır.

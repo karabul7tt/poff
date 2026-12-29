@@ -5,7 +5,8 @@ import CryptoKit
 /// Hem `https://poff.com.tr/t/<SERIAL>/<SIG>` (uygulama yüklü değilse poff.com.tr'yi açar)
 /// hem de `poff://v1/<SERIAL>/<SIG>` formatlarını destekler.
 enum PoffCrypto {
-    private static let universalPrefix = "https://poff.com.tr/t/"
+    private static let canonicalUniversalPrefix = "https://www.poff.com.tr/t/"
+    private static let bareUniversalPrefix = "https://poff.com.tr/t/"
     private static let legacySchemePrefix = "poff://v1/"
     // App Store yayını öncesi benzersiz gizli anahtar ile değiştirin
     private static let signingSecret = "POFF-V1-DEV-SECRET-CHANGE-BEFORE-RELEASE-2026"
@@ -15,12 +16,13 @@ enum PoffCrypto {
         let signature: String
     }
 
-    /// Yeni bir NTAG215 çipine yazılacak imzalı Universal Link URI üretir.
-    /// Örnek: `https://poff.com.tr/t/POFF-0001/a9f3c21e8b40`
+    /// Yeni bir NFC çipine yazılacak imzalı Universal Link URI üretir.
+    /// Redirect olmaması için doğrudan HTTP 200 dönen `www.poff.com.tr` alanını kullanır.
+    /// Örnek: `https://www.poff.com.tr/t/POFF-0001/a9f3c21e8b40`
     static func makeSignedURI(serialNumber: String) -> String {
         let normalized = normalizeSerial(serialNumber)
         let sig = computeSignature(for: normalized)
-        return "\(universalPrefix)\(normalized)/\(sig)"
+        return "\(canonicalUniversalPrefix)\(normalized)/\(sig)"
     }
 
     /// Okunan NDEF kaydını ayrıştırır ve poff imzasını doğrular.
@@ -28,8 +30,10 @@ enum PoffCrypto {
         let trimmed = rawString.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let remainder: String
-        if trimmed.hasPrefix(universalPrefix) {
-            remainder = String(trimmed.dropFirst(universalPrefix.count))
+        if trimmed.hasPrefix(canonicalUniversalPrefix) {
+            remainder = String(trimmed.dropFirst(canonicalUniversalPrefix.count))
+        } else if trimmed.hasPrefix(bareUniversalPrefix) {
+            remainder = String(trimmed.dropFirst(bareUniversalPrefix.count))
         } else if trimmed.hasPrefix(legacySchemePrefix) {
             remainder = String(trimmed.dropFirst(legacySchemePrefix.count))
         } else {
